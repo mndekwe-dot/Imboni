@@ -5,6 +5,7 @@ import { DashboardHeader } from '../../components/layout/DashboardHeader'
 import { useNotifications } from '../../hooks/useNotifications'
 import { useSessionUser } from '../../hooks/useSessionUser'
 import { DashboardContent } from '../../components/layout/DashboardContent'
+import { ChildSwitcherBar } from './ChildSwitcherBar'
 import { parentNavItems, parentSecondaryItems } from './parentNav'
 import { getMyChildren, getChildBehaviourStats, getChildBehaviourReports } from '../../api/parent'
 import { formatDateLong } from '../../utils/date'
@@ -143,20 +144,7 @@ export function ParentBehaviour() {
                         notifications={liveNotifications}
                         onNotificationRead={markRead}
                     />
-                    {!loading && children.length > 0 && (
-                        <div className="child-switcher-bar">
-                            <span className="child-switcher-label">Child:</span>
-                            {children.map((c, i) => (
-                                <button key={c.id}
-                                    className={`child-tab${i === activeIdx ? ' active' : ''}`}
-                                    onClick={() => setActiveIdx(i)}>
-                                    <div className="child-tab-avatar">{initials(c.student_name)}</div>
-                                    <span className="child-tab-name">{c.student_name}</span>
-                                    <span className="child-tab-grade">&middot; {c.grade}{c.section}</span>
-                                </button>
-                            ))}
-                        </div>
-                    )}
+                    <ChildSwitcherBar loading={loading} students={children} activeIdx={activeIdx} onSelect={setActiveIdx} />
 
                     <DashboardContent>
                         {loading ? (

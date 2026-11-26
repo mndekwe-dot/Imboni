@@ -1249,3 +1249,14 @@
   letter-spacing: 0.04em;
   margin-bottom: 0.15rem;
 }
+
+/* Student discipline records: fixed column widths so the table is laid out
+   once, not re-balanced when the real rows replace the skeleton rows.
+   Phones keep automatic layout: the fixed columns alone are 28rem, wider
+   than the screen, and would crush the description to nothing. */
+@media (min-width: 768px) {
+  .sdisc-table { table-layout: fixed; width: 100%; }
+  .sdisc-col-date { width: 9rem; }
+  .sdisc-col-type { width: 8rem; }
+  .sdisc-col-by   { width: 11rem; }
+}

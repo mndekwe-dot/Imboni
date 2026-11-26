@@ -1549,6 +1549,13 @@
     justify-content: center;
 }
 .child-tab-name { font-weight: 500; }
+
+/* Holds the strip's height while the children load (see ChildSwitcherBar).
+   The avatar keeps its real 22px box and the name bar its line height, so the
+   placeholder is exactly one tab tall. */
+.child-tab-placeholder { cursor: default; }
+.child-tab-placeholder .child-tab-avatar { background: var(--muted); }
+.child-tab-placeholder-name { display: inline-block; width: 7rem; height: 0.8rem; }
 .child-tab-grade { opacity: 0.6; font-size: var(--text-sm); }
 
 /* ── Quick Stats Grid ─────────────────────────────────────────────────────── */

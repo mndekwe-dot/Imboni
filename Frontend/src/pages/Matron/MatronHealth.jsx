@@ -96,9 +96,12 @@ function HealthHistoryRow({ date, name, conditionTag, complaint, temp, action, s
     )
 }
 
-function MedicationChecklist({ students }) {
+/* The page owns today's checklist and fetches it with its own data, so the
+   card renders finished (and survives the page's skeleton on a filter change). It used to fetch after the page had already
+   painted: a three-row skeleton that collapsed to "no medications today" and
+   pulled the sick-bay and visit-log cards up ~125px. */
+function MedicationChecklist({ students, checklist, setChecklist }) {
     const { t } = useTranslation()
-    const [checklist, setChecklist] = useState(null)
     const [giving, setGiving]       = useState(null)     // "scheduleId|time" in flight
     const [showAdd, setShowAdd]     = useState(false)
     const [form, setForm] = useState({ student_id: '', medicine_name: '', dosage: '', times: '08:00', start_date: '', end_date: '' })
@@ -110,8 +113,6 @@ function MedicationChecklist({ students }) {
             .then(setChecklist)
             .catch(() => setChecklist({ items: [], total: 0, given: 0, overdue: 0 }))
     }
-
-    useEffect(() => { load() }, [])
 
     async function handleGive(item) {
         const key = `${item.schedule_id}|${item.time}`
@@ -280,6 +281,13 @@ export const MatronHealth = () => {
     const sessionUser = useSessionUser()
     const { notifications: liveNotifications, markRead } = useNotifications()
     const [data, setData] = useState(null)
+    // undefined = not asked yet; the page holds its skeleton until it is in.
+    const [medsToday, setMedsToday] = useState(undefined)
+    useEffect(() => {
+        getMedicationsToday()
+            .then(setMedsToday)
+            .catch(() => setMedsToday({ items: [], total: 0, given: 0, overdue: 0 }))
+    }, [])
     const [students, setStudents] = useState([])
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState(null)
@@ -349,7 +357,7 @@ export const MatronHealth = () => {
         }
     }
 
-    if (loading) return (
+    if (loading || medsToday === undefined) return (
         <PageLoading
             variant="table"
             navItems={matronNavItems} secondaryItems={matronSecondaryItems}
@@ -419,7 +427,7 @@ export const MatronHealth = () => {
                             ))}
                         </div>
 
-                        <MedicationChecklist students={students} />
+                        <MedicationChecklist students={students} checklist={medsToday} setChecklist={setMedsToday} />
 
                         <div className="card mb-1-5">
                             <div className="card-header">

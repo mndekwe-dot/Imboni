@@ -14,7 +14,7 @@ import { useToast } from '../../context/ToastContext'
 import { errorMessage } from '../../utils/errors'
 import { formatDate } from '../../utils/date'
 import { FinanceShell, Money, formatAmount } from './FinanceShell'
-import { SkeletonList } from '../../components/ui/Skeleton'
+import { SkeletonCards } from '../../components/ui/Skeleton'
 
 /**
  * Where the money actually is.
@@ -47,6 +47,7 @@ export function FinanceCash() {
 
     const accounts = data?.accounts || []
     const movements = data?.movements || []
+    const firstLoad = loading && data === null
 
     return (
         <FinanceShell title={t('finance.cash.title')} subtitle={t('finance.cash.subtitle')}>
@@ -67,6 +68,12 @@ export function FinanceCash() {
                     label={t('finance.cash.accounts')} colorClass="info" />
             </div>
 
+            {/* First load: one skeleton for accounts, toolbar and movements,
+                replaced whole. The accounts skeleton used to grow into the list
+                (or the taller empty state) and push the toolbar and movements
+                ~250px down. Re-filtering keeps the last answer on screen
+                instead of collapsing back to a skeleton. */}
+            {firstLoad ? <SkeletonCards count={2} lines={4} /> : <>
             <ListSection icon="account_balance" title={t('finance.cash.accounts')}
                 count={loading ? null : accounts.length}
                 headerRight={
@@ -75,8 +82,7 @@ export function FinanceCash() {
                         {t('finance.cash.addAccount')}
                     </button>
                 }>
-                {loading ? <SkeletonList items={3} />
-                    : accounts.length === 0 ? (
+                {accounts.length === 0 ? (
                         <EmptyState icon="savings" title={t('finance.cash.noAccounts')}
                             description={t('finance.cash.noAccountsDesc')}
                             action={{ label: t('finance.cash.addAccount'), icon: 'add',
@@ -161,6 +167,7 @@ export function FinanceCash() {
                 emptyTitle={t('finance.cash.noMovements')}
                 emptyDesc={t('finance.cash.noMovementsDesc')}
             />
+            </>}
         </FinanceShell>
     )
 }

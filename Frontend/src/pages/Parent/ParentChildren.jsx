@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { SkeletonList } from '../../components/ui/Skeleton'
 import { ListSection } from '../../components/ui/ListSection'
 import { EmptyState } from '../../components/ui/EmptyState'
@@ -140,7 +140,12 @@ function LoadingCard() {
     )
 }
 
-function ConsentCard() {
+/* `show` is false until the children list has loaded too, and `onReady` tells
+   the page when this panel's own answer is in. The page holds one skeleton
+   until both are, then reveals them together: a panel that drew a skeleton and
+   then vanished (the usual case, no pending requests) pulled the children list
+   up ~190px, and one arriving after the list pushed it down. */
+function ConsentCard({ show = true, onReady }) {
     const { t } = useTranslation()
     const [requests, setRequests] = useState([])
     const [loading, setLoading]   = useState(true)
@@ -150,9 +155,10 @@ function ConsentCard() {
         getConsentRequests()
             .then(data => setRequests(Array.isArray(data) ? data : []))
             .catch(() => setRequests([]))
-            .finally(() => setLoading(false))
+            .finally(() => { setLoading(false); onReady?.() })
     }
 
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- load once; onReady is fire-and-forget
     useEffect(() => { load() }, [])
 
     async function respond(requestId, studentId, status) {
@@ -169,7 +175,7 @@ function ConsentCard() {
     const pendingCount = requests.reduce(
         (n, r) => n + (r.children || []).filter(c => !c.status).length, 0)
 
-    if (!loading && requests.length === 0) return null
+    if (!show || loading || requests.length === 0) return null
 
     return (
         <ListSection
@@ -246,6 +252,8 @@ export function ParentChildren() {
     const [fees,     setFees]     = useState({})
     const [docs,     setDocs]     = useState({})
     const [loading,  setLoading]  = useState(true)
+    const [consentReady, setConsentReady] = useState(false)
+    const markConsentReady = useCallback(() => setConsentReady(true), [])
     const toast = useToast()
 
     useEffect(() => {
@@ -287,7 +295,7 @@ export function ParentChildren() {
                         onNotificationRead={markRead}
                     />
                     <DashboardContent>
-                        <ConsentCard />
+                        <ConsentCard show={!loading && consentReady} onReady={markConsentReady} />
                         {/* The grid is in the same frame as the consent panel
                             above it, titled and counted, rather than floating
                             on the page background beneath a card. */}
@@ -296,7 +304,7 @@ export function ParentChildren() {
                             title={t('parent.children.title')}
                             count={loading ? null : t('parent.children.childCount', { count: children.length })}
                         >
-                            {loading ? (
+                            {loading || !consentReady ? (
                                 <SkeletonList items={2} flush label={t('parent.children.loadingChildren')} />
                             ) : children.length === 0 ? (
                                 <EmptyState

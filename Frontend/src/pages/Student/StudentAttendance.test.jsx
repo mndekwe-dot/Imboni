@@ -32,12 +32,13 @@ describe('StudentAttendance', () => {
     getStudentAttendanceStats.mockResolvedValue(STATS)
   })
 
-  it('shows dashes for stats before data resolves', () => {
+  it('holds the stat figures as skeletons before data resolves', () => {
     getStudentProfile.mockReturnValue(new Promise(() => {}))
     getStudentAttendanceStats.mockReturnValue(new Promise(() => {}))
     getStudentAttendanceCalendar.mockReturnValue(new Promise(() => {}))
-    renderWithRouter(<StudentAttendance />)
-    expect(screen.getAllByText('-').length).toBeGreaterThan(0)
+    const { container } = renderWithRouter(<StudentAttendance />)
+    // Placeholders the size of the real figures, so nothing moves when they land.
+    expect(container.querySelectorAll('.portal-stat-card.is-loading').length).toBe(4)
   })
 
   it('renders the term figures once loaded', async () => {

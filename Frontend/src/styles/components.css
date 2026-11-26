@@ -1694,6 +1694,12 @@ tr:last-child td {
 .portal-stat-value.is-long { font-size: var(--text-display); }
 .portal-stat-body { min-width: 0; }
 .portal-stat-value { overflow-wrap: anywhere; }
+/* One line box for every kind of figure. A long figure ("761,000 RWF") drops
+   to a smaller size and a word to a smaller one still, so a card was 9px
+   shorter than the skeleton it replaced and the strip shrank when the numbers
+   landed. The floor is the tallest variant's line: 2rem x 1.1 here, the
+   word's 1.125rem x 1.25 on phones. */
+.portal-stat-value { min-height: 2.2rem; }
 .portal-stat-trend  { font-size: var(--text-caption); margin-top: 3px; }
 .portal-stat-trend.positive { color: var(--success); }
 .portal-stat-trend.negative { color: var(--destructive); }
@@ -1705,6 +1711,7 @@ tr:last-child td {
   .portal-stat-icon .material-symbols-rounded { font-size: var(--icon-sm); }
   .portal-stat-value,
   .portal-stat-value.is-long { font-size: var(--text-title); }
+  .portal-stat-value { min-height: 1.41rem; }
   .portal-stat-label { font-size: var(--text-caption); }
   .portal-stat-trend { font-size: var(--text-caption); }
 }

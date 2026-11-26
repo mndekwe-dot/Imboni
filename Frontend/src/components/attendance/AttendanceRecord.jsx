@@ -118,12 +118,12 @@ export function AttendanceRecord({ stats, loading = false, loadMonth }) {
 
     const statCards = [
         { icon: 'fact_check', colorClass: 'success', value: loading ? '-' : `${stats?.overall_rate ?? 0}%`,
-          label: t('attendance.overallRate'), trend: stats?.attendance_label },
+          label: t('attendance.overallRate'), trend: stats?.attendance_label ?? (loading ? '' : undefined) },
         { icon: 'event_available', colorClass: '', value: loading ? '-' : (stats?.days_present ?? 0),
           label: t('attendance.daysPresent') },
         { icon: 'event_busy', colorClass: 'red', value: loading ? '-' : (stats?.days_absent ?? 0),
           label: t('attendance.daysAbsent'),
-          trend: stats ? t('attendance.excusedCount', { count: stats.excused_absences ?? 0 }) : undefined },
+          trend: stats ? t('attendance.excusedCount', { count: stats.excused_absences ?? 0 }) : (loading ? '' : undefined) },
         { icon: 'schedule', colorClass: 'warning', value: loading ? '-' : (stats?.late_arrivals ?? 0),
           label: t('attendance.lateArrivals') },
     ]
@@ -133,7 +133,7 @@ export function AttendanceRecord({ stats, loading = false, loadMonth }) {
     return (
         <>
             <div className="portal-stat-grid mb-1-5">
-                {statCards.map(c => <StatCard key={c.label} {...c} />)}
+                {statCards.map(c => <StatCard key={c.label} {...c} loading={loading} />)}
             </div>
 
             <div className="card">

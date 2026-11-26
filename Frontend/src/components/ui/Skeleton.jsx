@@ -172,9 +172,9 @@ export function SkeletonStatStrip({ count = 4, label, quiet = false }) {
                     <div className="portal-stat-card is-loading" key={i}>
                         <div className="portal-stat-icon"><span className="skel skel-fill" /></div>
                         <div className="portal-stat-body">
-                            <div className="skel skel-stat-value" />
-                            <div className="skel skel-line skel-stat-label" />
-                            <div className="skel skel-stat-trend" />
+                            <div className="portal-stat-value"><span className="skel skel-stat-value">&nbsp;</span></div>
+                            <div className="portal-stat-label"><span className="skel skel-stat-label">&nbsp;</span></div>
+                            <div className="portal-stat-trend"><span className="skel skel-stat-trend">&nbsp;</span></div>
                         </div>
                     </div>
                 ))}

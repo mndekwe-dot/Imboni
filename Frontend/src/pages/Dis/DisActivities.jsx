@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from 'react'
+import { useState, useEffect, useMemo, useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Sidebar } from '../../components/layout/Sidebar'
 import { FilterBar } from '../../components/ui/FilterBar'
@@ -78,7 +78,10 @@ function ActivityCard({ activity, onEdit }) {
     )
 }
 
-function ConsentRequestsPanel() {
+/* Mounted from the start so its request runs alongside the page's, but drawn
+   only once `show` is set: the page reveals this panel, the toolbar and the
+   club list together (see the note at the call site). */
+function ConsentRequestsPanel({ show = true, onReady }) {
     const { t } = useTranslation()
 
     const [requests, setRequests] = useState([])
@@ -92,9 +95,10 @@ function ConsentRequestsPanel() {
         getConsentRequests()
             .then(data => setRequests(Array.isArray(data) ? data : []))
             .catch(() => setRequests([]))
-            .finally(() => setLoading(false))
+            .finally(() => { setLoading(false); onReady?.() })
     }
 
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- load once; onReady is fire-and-forget
     useEffect(() => { load() }, [])
 
     async function handleCreate() {
@@ -120,6 +124,8 @@ function ConsentRequestsPanel() {
             setSaving(false)
         }
     }
+
+    if (!show) return null
 
     return (
         <div className="card mb-1-5">
@@ -219,6 +225,9 @@ export function DisActivities() {
 
     const [activities,      setActivities]      = useState([])
     const [loading,         setLoading]         = useState(true)
+    const [consentReady,    setConsentReady]    = useState(false)
+    const markConsentReady = useCallback(() => setConsentReady(true), [])
+    const ready = !loading && consentReady
     const [filter,          setFilter]          = useState('all')
     const [showNew,         setShowNew]         = useState(false)
     const [editingActivity, setEditingActivity] = useState(null)
@@ -287,8 +296,16 @@ export function DisActivities() {
                             ))}
                         </div>
 
-                        <ConsentRequestsPanel />
+                        {/* The consent panel, toolbar and club list appear together.
+                            The panel's three-row skeleton used to collapse to a
+                            one-line "none yet" and pull everything below it up
+                            ~170px; now one skeleton stands in until both the
+                            panel's and the page's data are in. */}
+                        <ConsentRequestsPanel show={ready} onReady={markConsentReady} />
 
+                        {!ready && <SkeletonCards count={3} lines={2} label={t('dis.activities.loading')} />}
+
+                        {ready && <>
                         <div className="toolbar-card">
                             <FilterBar options={filterOptions} active={filter} onChange={setFilter} />
                             <div className="toolbar-spacer" />
@@ -297,9 +314,7 @@ export function DisActivities() {
                             </button>
                         </div>
 
-                        {loading ? (
-                            <SkeletonCards count={3} lines={2} label={t('dis.activities.loading')} />
-                        ) : visible.length === 0 ? (
+                        {visible.length === 0 ? (
                             <EmptyState
                                 icon="sports_soccer"
                                 title={t('dis.studentLife.noActivities')}
@@ -323,6 +338,7 @@ export function DisActivities() {
                                 </div>
                             </ListSection>
                         )}
+                        </>}
 
                     </DashboardContent>
                 </main>

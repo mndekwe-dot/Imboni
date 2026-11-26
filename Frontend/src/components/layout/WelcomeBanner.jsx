@@ -27,7 +27,11 @@ export function WelcomeBanner({ name, role, badge, children }) {
                 <div className="welcome-banner-greeting">
                     {t(greetingKey(new Date().getHours()))} <strong>{name}</strong>
                 </div>
-                <div className="welcome-banner-role">{role}</div>
+                {/* A non-breaking space while the role is still loading (the
+                    student's class and code come from a profile request): an
+                    empty line was 0px tall, and every block below the banner
+                    dropped 20px when it filled. */}
+                <div className="welcome-banner-role">{role || ' '}</div>
                 {children && <div className="welcome-banner-extra">{children}</div>}
             </div>
             <div className="welcome-banner-right">

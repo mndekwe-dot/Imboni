@@ -63,14 +63,22 @@ export function StatCard({ icon, value, label, trend, trendClass = '', colorClas
                 <span className="material-symbols-rounded" aria-hidden="true">{icon}</span>
             </div>
             <div className="portal-stat-body">
+                {/* The placeholders sit INSIDE the real value and trend boxes,
+                    holding a non-breaking space, so each is exactly one real
+                    line tall in every portal and at every breakpoint. Fixed-rem
+                    bars were a few px off, and every card below the strip
+                    moved by that much when the figures landed. */}
                 {loading ? (
-                    <div className="skel skel-stat-value" aria-hidden="true" />
+                    <div className="portal-stat-value" aria-hidden="true"><span className="skel skel-stat-value">&nbsp;</span></div>
                 ) : (
                     <div className={`portal-stat-value${sizeClass(value)}`}>{value}</div>
                 )}
                 <div className="portal-stat-label">{label}</div>
+                {/* A trend placeholder only for a card that HAS a trend (pass
+                    trend="" while its text is unknown). Reserving one on every
+                    card made trendless strips 22px too tall until they loaded. */}
                 {loading ? (
-                    <div className="skel skel-stat-trend" aria-hidden="true" />
+                    trend != null && <div className="portal-stat-trend" aria-hidden="true"><span className="skel skel-stat-trend">&nbsp;</span></div>
                 ) : trend && (
                     <div className={`portal-stat-trend${trendClass ? ' ' + trendClass : ''}`}>{trend}</div>
                 )}

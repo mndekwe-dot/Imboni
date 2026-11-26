@@ -6,6 +6,7 @@ import { DashboardHeader } from '../../components/layout/DashboardHeader'
 import { useNotifications } from '../../hooks/useNotifications'
 import { useSessionUser } from '../../hooks/useSessionUser'
 import { DashboardContent } from '../../components/layout/DashboardContent'
+import { ChildSwitcherBar } from './ChildSwitcherBar'
 import { parentNavItems, parentSecondaryItems } from './parentNav'
 import { formatDate, formatDateShort } from '../../utils/date'
 import {
@@ -19,7 +20,7 @@ const toList = d => Array.isArray(d) ? d : (d?.results ?? [])
 import '../../styles/layout.css'
 import '../../styles/components.css'
 import '../../styles/parent.css'
-import { SkeletonList } from '../../components/ui/Skeleton'
+import { SkeletonCards } from '../../components/ui/Skeleton'
 
 function initials(name = '') {
     return name.split(' ').filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('')
@@ -127,7 +128,9 @@ export function ParentResults() {
     const [assessments, setAssessments] = useState([])
     const [summative,   setSummative]   = useState([])
     const [reviews,     setReviews]     = useState([])
-    const [loadingData, setLoadingData] = useState(false)
+    // Starts true so the first paint after the children arrive is the skeleton,
+    // not a frame of empty cards that the data then resizes.
+    const [loadingData, setLoadingData] = useState(true)
     const [downloading, setDownloading] = useState(false)
 
     /* `?child=<id>` picks the child up front, so the "View results" button on a
@@ -201,26 +204,14 @@ export function ParentResults() {
                         notifications={liveNotifications}
                         onNotificationRead={markRead}
                     />
-                    {!loading && children.length > 0 && (
-                        <div className="child-switcher-bar">
-                            <span className="child-switcher-label">{t('common.viewing')}</span>
-                            {children.map((c, i) => (
-                                <button key={c.id}
-                                    className={`child-tab${i === activeIdx ? ' active' : ''}`}
-                                    onClick={() => setActiveIdx(i)}>
-                                    <div className="child-tab-avatar">{initials(c.student_name)}</div>
-                                    <div className="child-tab-info">
-                                        <span className="child-tab-name">{c.student_name}</span>
-                                        <span className="child-tab-grade">{c.grade}{c.section}</span>
-                                    </div>
-                                </button>
-                            ))}
-                        </div>
-                    )}
+                    <ChildSwitcherBar loading={loading} students={children} activeIdx={activeIdx} onSelect={setActiveIdx} />
 
                     <DashboardContent>
-                        {loading ? (
-                            <SkeletonList items={3} />
+                        {/* One skeleton for the child's whole results, replaced
+                            whole. Per-card skeletons grew into tables and pushed
+                            the cards beneath them down twice as the data landed. */}
+                        {loading || (child && loadingData) ? (
+                            <SkeletonCards count={2} lines={4} />
                         ) : !child ? (
                             <p className="u-pad u-muted">{t('parent.results.noChildren')}</p>
                         ) : (
@@ -235,9 +226,7 @@ export function ParentResults() {
                                         </button>
                                     </div>
                                     <div className="card-content">
-                                        {loadingData ? (
-                                            <SkeletonList items={3} />
-                                        ) : assessments.length === 0 ? (
+                                        {assessments.length === 0 ? (
                                             <p className="u-muted">{t('parent.results.noAssessments')}</p>
                                         ) : (
                                             <div className="table-responsive">

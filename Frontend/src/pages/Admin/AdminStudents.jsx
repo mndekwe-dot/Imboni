@@ -304,10 +304,10 @@ export function AdminStudents() {
         { icon: 'check_circle', value: stats?.active_students || 0, label: t('common.active'),          trend: t('admin.students.enrollmentPct', { pct: stats?.enrollment_pct || 0 }), colorClass: 'success' },
         { icon: 'trending_up',  value: `${stats?.avg_performance || 0}%`, label: t('admin.students.avgPerformance'), trend: stats?.avg_performance_change >= 0 ? `+${stats?.avg_performance_change}%` : `${stats?.avg_performance_change}%`, colorClass: 'warning' },
     ] : [
-        { icon: 'groups',       value: '-', label: t('common.totalStudents'),          colorClass: ''        },
-        { icon: 'person_add',   value: '-', label: t('admin.students.newAdmissions'),  colorClass: 'info'    },
-        { icon: 'check_circle', value: '-', label: t('common.active'),                 colorClass: 'success' },
-        { icon: 'trending_up',  value: '-', label: t('admin.students.avgPerformance'), colorClass: 'warning' },
+        { icon: 'groups',       value: '-', label: t('common.totalStudents'), trend: '',          colorClass: ''        },
+        { icon: 'person_add',   value: '-', label: t('admin.students.newAdmissions'), trend: '',  colorClass: 'info'    },
+        { icon: 'check_circle', value: '-', label: t('common.active'), trend: '',                 colorClass: 'success' },
+        { icon: 'trending_up',  value: '-', label: t('admin.students.avgPerformance'), trend: '', colorClass: 'warning' },
     ]
 
     return (

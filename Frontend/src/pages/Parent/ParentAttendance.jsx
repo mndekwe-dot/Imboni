@@ -5,6 +5,7 @@ import { DashboardHeader } from '../../components/layout/DashboardHeader'
 import { useNotifications } from '../../hooks/useNotifications'
 import { useSessionUser } from '../../hooks/useSessionUser'
 import { DashboardContent } from '../../components/layout/DashboardContent'
+import { ChildSwitcherBar } from './ChildSwitcherBar'
 import { AttendanceRecord } from '../../components/attendance/AttendanceRecord'
 import { parentNavItems, parentSecondaryItems } from './parentNav'
 import { ExeatRequestPanel } from './ParentExeat'
@@ -20,9 +21,6 @@ import { SkeletonList } from '../../components/ui/Skeleton'
 
 const toList = d => Array.isArray(d) ? d : (d?.results ?? [])
 
-function initials(name = '') {
-    return name.split(' ').filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('')
-}
 
 function AttendancePanel({ childId }) {
     const { t } = useTranslation()
@@ -79,20 +77,7 @@ export function ParentAttendance() {
                         notifications={liveNotifications}
                         onNotificationRead={markRead}
                     />
-                    {!loading && children.length > 0 && (
-                        <div className="child-switcher-bar">
-                            <span className="child-switcher-label">Child:</span>
-                            {children.map((c, i) => (
-                                <button key={c.id}
-                                    className={`child-tab${i === activeIdx ? ' active' : ''}`}
-                                    onClick={() => setActiveIdx(i)}>
-                                    <div className="child-tab-avatar">{initials(c.student_name)}</div>
-                                    <span className="child-tab-name">{c.student_name}</span>
-                                    <span className="child-tab-grade">&middot; {c.grade}{c.section}</span>
-                                </button>
-                            ))}
-                        </div>
-                    )}
+                    <ChildSwitcherBar loading={loading} students={children} activeIdx={activeIdx} onSelect={setActiveIdx} />
 
                     <DashboardContent>
                         {loading ? (

@@ -16,7 +16,7 @@ import '../../styles/student.css'
 import { WelcomeBanner } from '../../components/layout/WelcomeBanner'
 import { useToast } from '../../context/ToastContext'
 import { partialLoad } from '../../utils/errors'
-import { SkeletonList } from '../../components/ui/Skeleton'
+import { SkeletonCards } from '../../components/ui/Skeleton'
 
 function formatTime(timeStr) {
     if (!timeStr) return ''
@@ -192,6 +192,15 @@ export function StudentDashboard() {
                             {statCards.map((s, i) => <StatCard key={i} {...s} />)}
                         </div>
 
+                        {/* Everything below the stats comes from the one dashboard
+                            request, and its lists are as long as the day is. With
+                            a 3-row skeleton in each panel, a 5-lesson day grew the
+                            columns and shoved Recent Grades down ~130px. One
+                            skeleton for the whole region, replaced whole, moves
+                            nothing that is already on screen. */}
+                        {loading ? (
+                            <SkeletonCards count={2} lines={4} />
+                        ) : <>
                         {/* Two-column layout */}
                         <div className="dashboard-two-col">
 
@@ -202,9 +211,7 @@ export function StudentDashboard() {
                                     <Link to="/student/timetable" className="btn btn-outline btn-sm">{t('student.dashboard.fullTimetable')}</Link>
                                 </div>
                                 <div className="section-card-body">
-                                    {loading ? (
-                                        <SkeletonList items={3} />
-                                    ) : todaySchedule.length === 0 ? (
+                                    {todaySchedule.length === 0 ? (
                                         <EmptyState compact icon="event_available" title={t('student.dashboard.noClassesToday')} />
                                     ) : (
                                         todaySchedule.map((slot, i) => <ScheduleSlot key={i} {...slot} />)
@@ -218,9 +225,7 @@ export function StudentDashboard() {
                                     <h3><span className="material-symbols-rounded" aria-hidden="true">assignment</span> {t('student.dashboard.upcomingAssignments')}</h3>
                                     <Link to="/student/assignments" className="btn btn-outline btn-sm">{t('common.viewAll')}</Link>
                                 </div>
-                                {loading ? (
-                                    <SkeletonList items={3} />
-                                ) : upcomingAssignments.length === 0 ? (
+                                {upcomingAssignments.length === 0 ? (
                                     <EmptyState compact icon="task_alt" title={t('student.dashboard.noUpcomingAssignments')} />
                                 ) : (
                                     upcomingAssignments.map((item, i) => <AssignItem key={i} {...item} />)
@@ -236,9 +241,7 @@ export function StudentDashboard() {
                                 <Link to="/student/results" className="btn btn-outline btn-sm">{t('student.dashboard.fullReport')}</Link>
                             </div>
                             <div className="card-content">
-                                {loading ? (
-                                    <SkeletonList items={3} />
-                                ) : recentGrades.length === 0 ? (
+                                {recentGrades.length === 0 ? (
                                     <p className="u-muted">{t('student.dashboard.noResults')}</p>
                                 ) : (
                                     <div className="table-responsive">
@@ -256,6 +259,7 @@ export function StudentDashboard() {
                                 )}
                             </div>
                         </div>
+                        </>}
 
                     </DashboardContent>
                 </main>

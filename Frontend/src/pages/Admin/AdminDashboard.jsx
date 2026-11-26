@@ -93,10 +93,10 @@ export function AdminDashboard() {
         { icon: 'trending_up',     value: `${stats.avg_performance}%`, label: t('admin.dashboard.avgPerformance'), trend: t('admin.dashboard.vsPrevTerm', { value: `${stats.avg_performance_change >= 0 ? '+' : ''}${stats.avg_performance_change}` }), trendClass: stats.avg_performance_change >= 0 ? 'positive' : 'negative', colorClass: 'success' },
         { icon: 'pending_actions', value: stats.pending_approvals, label: t('admin.dashboard.pendingApprovals'), trend: t('admin.dashboard.requiresAction'),                  trendClass: stats.pending_approvals > 0 ? 'negative' : 'positive', colorClass: 'warning' },
     ] : [
-        { icon: 'groups',          value: '-', label: t('admin.dashboard.totalStudents'), colorClass: ''        },
-        { icon: 'badge',           value: '-', label: t('admin.dashboard.teachingStaff'), colorClass: 'info'    },
-        { icon: 'trending_up',     value: '-', label: t('admin.dashboard.avgPerformance'), colorClass: 'success' },
-        { icon: 'pending_actions', value: '-', label: t('admin.dashboard.pendingApprovals'), colorClass: 'warning' },
+        { icon: 'groups',          value: '-', label: t('admin.dashboard.totalStudents'), trend: '', colorClass: ''        },
+        { icon: 'badge',           value: '-', label: t('admin.dashboard.teachingStaff'), trend: '', colorClass: 'info'    },
+        { icon: 'trending_up',     value: '-', label: t('admin.dashboard.avgPerformance'), trend: '', colorClass: 'success' },
+        { icon: 'pending_actions', value: '-', label: t('admin.dashboard.pendingApprovals'), trend: '', colorClass: 'warning' },
     ]
 
     const performanceData = stats ? [

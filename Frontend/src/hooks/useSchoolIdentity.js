@@ -1,5 +1,8 @@
 import { useEffect, useState } from 'react'
 import { getSchoolIdentity } from '../api/discovery'
+import { readHint, writeHint } from './libraryFeatureCache'
+
+const HINT_KEY = 'imboni_school_identity'
 
 /**
  * The school behind the current hostname, for branding pages shown before login.
@@ -13,7 +16,12 @@ import { getSchoolIdentity } from '../api/discovery'
  * any failure.
  */
 export function useSchoolIdentity() {
-    const [school, setSchool] = useState(null)
+    // Seeded from the last answer for this host. The login card used to grow a
+    // school-name block once the lookup landed, pushing the whole form down
+    // mid-load (a layout shift on every visit to /login). `loading` still
+    // reports the live request, so anything that DECIDES on the answer (Start's
+    // redirect) waits for it exactly as before; only the drawing starts early.
+    const [school, setSchool] = useState(() => readHint(HINT_KEY))
     const [loading, setLoading] = useState(true)
 
     useEffect(() => {
@@ -24,7 +32,9 @@ export function useSchoolIdentity() {
                 if (!alive) return
                 // The endpoint answers `{name: null}` on the bare domain; treat
                 // that the same as no school rather than rendering an empty name.
-                setSchool(data && data.name ? data : null)
+                const found = data && data.name ? data : null
+                writeHint(HINT_KEY, found)
+                setSchool(found)
             })
             .catch(() => {
                 if (alive) setSchool(null)

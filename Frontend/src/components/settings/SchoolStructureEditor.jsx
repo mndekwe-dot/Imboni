@@ -187,7 +187,11 @@ export function SchoolStructureEditor({ showStats = true }) {
     const [saved,  setSaved]  = useState(false)
 
     // Edits live here until Save. This is what makes a misclick harmless.
-    const [draft, setDraft] = useState(null)
+    // Seeded at once when the config is already in hand (the settings pages wait
+    // for it before mounting this). Starting from null painted a two-card
+    // skeleton for one frame and then the real, much taller tree, shoving every
+    // card below it down the page.
+    const [draft, setDraft] = useState(() => (loading ? null : config))
     // What the server said this save would remove, awaiting a yes or no.
     const [pendingRemovals, setPendingRemovals] = useState(null)
 

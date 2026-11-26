@@ -240,10 +240,10 @@ export function AdminStaff() {
         { icon: 'schedule', value: stats.part_time_count, label: t('admin.staff.partTime'),        trend: `${stats.part_time_pct}%`, colorClass: 'success' },
         { icon: 'group',    value: stats.student_teacher_ratio || '-', label: t('admin.staff.studentTeacher'), trend: stats.ratio_label || '', colorClass: 'warning' },
     ] : [
-        { icon: 'badge',    value: '-', label: t('admin.staff.totalTeachers'), colorClass: ''        },
-        { icon: 'work',     value: '-', label: t('admin.staff.fullTime'), colorClass: 'info'    },
-        { icon: 'schedule', value: '-', label: t('admin.staff.partTime'), colorClass: 'success' },
-        { icon: 'group',    value: '-', label: t('admin.staff.studentTeacher'), colorClass: 'warning' },
+        { icon: 'badge',    value: '-', label: t('admin.staff.totalTeachers'), trend: '', colorClass: ''        },
+        { icon: 'work',     value: '-', label: t('admin.staff.fullTime'), trend: '', colorClass: 'info'    },
+        { icon: 'schedule', value: '-', label: t('admin.staff.partTime'), trend: '', colorClass: 'success' },
+        { icon: 'group',    value: '-', label: t('admin.staff.studentTeacher'), trend: '', colorClass: 'warning' },
     ]
 
     const pendingCount = invitations.filter(i => !i.is_used && i.status !== 'cancelled').length

@@ -64,6 +64,37 @@ table,
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
+/* Metric-matched fallbacks — the cure for the swap reflow.
+
+   `font-display: swap` paints text at once in a system font, then repaints in
+   Geist when it arrives. Geist is ~5% wider and sits on a taller line than
+   Arial, so on that repaint every line re-wraps and every block below it
+   moves: a layout shift on the first visit to every page, and on every visit
+   where the font is not yet in cache.
+
+   These faces are the system font scaled and re-lined to occupy Geist's
+   space, so the swap changes the letter shapes and nothing else. Numbers come
+   from the real files (fontTools, letter-frequency weighted average advance)
+   and agree with what Next.js ships for Geist. Re-derive them if the Geist
+   file is ever replaced. Roboto is Android's sans; Arial covers Windows and
+   macOS, Liberation Sans is Arial-metric on Linux. */
+@font-face {
+  font-family: 'Geist Fallback';
+  src: local('Arial'), local('ArialMT'), local('Helvetica'), local('Liberation Sans');
+  size-adjust: 104.75%;
+  ascent-override: 95.95%;
+  descent-override: 28.16%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Geist Fallback Roboto';
+  src: local('Roboto'), local('Roboto-Regular');
+  size-adjust: 105.30%;
+  ascent-override: 95.44%;
+  descent-override: 28.01%;
+  line-gap-override: 0%;
+}
+
 @font-face {
   font-family: 'Material Symbols Rounded';
   font-style: normal;
@@ -83,6 +114,14 @@ table,
   letter-spacing: normal;
   text-transform: none;
   display: inline-block;
+  /* An icon is a ligature: until the font loads, "dashboard" is laid out as
+     nine (invisible, font-display: block) letters, then collapses to one
+     glyph — and every label beside it slides left. Fixing the box at one
+     glyph square makes the swap a repaint, not a reflow. */
+  width: 1em;
+  height: 1em;
+  overflow: hidden;
+  flex-shrink: 0;
   white-space: nowrap;
   word-wrap: normal;
   direction: ltr;
@@ -226,7 +265,7 @@ table,
   /* Typography */
   /* The only typeface. No --font-mono or --font-heading: codes, receipts and
      headings are Geist too, with tabular figures where digits must line up. */
-  --font-family: "Geist", "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-family: "Geist", "Geist Fallback", "Geist Fallback Roboto", "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
 
   /* Font Sizes */
   --font-xs: 0.75rem;    /* 12px */

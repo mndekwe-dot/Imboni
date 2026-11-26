@@ -1,3 +1,4 @@
+import { SkeletonCards } from '../../components/ui/Skeleton'
 import { useState, useEffect, useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Sidebar } from '../../components/layout/Sidebar'
@@ -385,7 +386,12 @@ export function DisBoarding() {
                             />
                         )}
 
-                        {tab === 'records' && <>
+                        {/* One skeleton for the whole tab until its data is in. The
+                            occupancy card used to arrive ABOVE a filter bar and
+                            table already on screen, shoving both ~200px down. */}
+                        {tab === 'records' && loading && <SkeletonCards count={2} lines={4} label={t('dis.boarding.loading')} />}
+
+                        {tab === 'records' && !loading && <>
 
                         {occupancy && occupancy.dormitories.length > 0 && (
                             <div className="card mb-1-5">

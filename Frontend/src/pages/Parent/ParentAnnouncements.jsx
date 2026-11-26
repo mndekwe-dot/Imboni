@@ -237,16 +237,18 @@ export function ParentAnnouncements() {
                                 onChange={setChip}
                             />
                             <div className="toolbar-spacer" />
-                            {unreadCount > 0 && (
-                                <button
-                                    onClick={handleMarkAll}
-                                    disabled={markingAll}
-                                    className="btn btn-outline btn-sm"
-                                >
-                                    <span className="material-symbols-rounded icon-sm" aria-hidden="true">done_all</span>
-                                    {markingAll ? t('announcements.markingAll') : t('announcements.markAllRead')}
-                                </button>
-                            )}
+                            {/* Always here, disabled when there is nothing unread.
+                                Appearing only once the list had loaded, it made the
+                                toolbar wrap to a second line on a phone and pushed
+                                the list down. */}
+                            <button
+                                onClick={handleMarkAll}
+                                disabled={markingAll || loading || unreadCount === 0}
+                                className="btn btn-outline btn-sm"
+                            >
+                                <span className="material-symbols-rounded icon-sm" aria-hidden="true">done_all</span>
+                                {markingAll ? t('announcements.markingAll') : t('announcements.markAllRead')}
+                            </button>
                         </div>
 
                         <ListSection

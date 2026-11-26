@@ -44,14 +44,15 @@ describe('DosSettings', () => {
   it('shows the getting-started notice for an empty config', async () => {
     getSchoolConfig.mockResolvedValue([])
     renderWithRouter(<DosSettings />)
-    await waitFor(() => expect(screen.getByText('Getting started')).toBeInTheDocument())
+    // The page's notice and the structure editor's empty state both say it.
+    await waitFor(() => expect(screen.getAllByText('Getting started').length).toBeGreaterThan(0))
   })
 
   it('adds a new section to the draft, and saves it only on Save', async () => {
     getSchoolConfig.mockResolvedValue([])
     updateSchoolConfig.mockResolvedValue([{ name: 'O-Level', years: [] }])
     renderWithRouter(<DosSettings />)
-    await waitFor(() => expect(screen.getByText('Getting started')).toBeInTheDocument())
+    await waitFor(() => expect(screen.getAllByText('Getting started').length).toBeGreaterThan(0))
 
     // The structure editor loads its own copy of the config, so it settles a
     // tick after the page does.

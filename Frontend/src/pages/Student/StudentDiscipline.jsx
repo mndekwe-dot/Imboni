@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { SkeletonRows } from '../../components/ui/Skeleton'
 import { useTranslation } from 'react-i18next'
 import { Sidebar } from '../../components/layout/Sidebar'
 import { DashboardContent } from '../../components/layout/DashboardContent'
@@ -233,15 +234,23 @@ export function StudentDiscipline() {
                                 </div>
                             </div>
                             <div className="card-content">
-                                {loading ? (
-                                    <p className="u-muted">Loading records…</p>
-                                ) : filteredReports.length === 0 ? (
+                                {/* While loading, the real table frame with skeleton rows:
+                                    a one-line "Loading…" that turned into a table
+                                    pushed the Code of Conduct card ~160px down. */}
+                                {!loading && filteredReports.length === 0 ? (
                                     <p className="u-muted">
                                         No {typeFilter.toLowerCase() !== 'all' ? typeFilter.toLowerCase() + ' ' : ''}records found.
                                     </p>
                                 ) : (
                                     <div className="data-table-wrap framed">
-                                        <table className="data-table">
+                                        {/* Fixed columns: with automatic layout the widths were
+                                            worked out from the skeleton bars, then again from the
+                                            real text, and every column jumped sideways. */}
+                                        <table className="data-table sdisc-table">
+                                            <colgroup>
+                                                <col className="sdisc-col-date" /><col className="sdisc-col-type" />
+                                                <col /><col className="sdisc-col-by" />
+                                            </colgroup>
                                             <thead>
                                                 <tr>
                                                     <th>Date</th><th>Type</th><th>{t('common.description')}</th>
@@ -249,7 +258,9 @@ export function StudentDiscipline() {
                                                 </tr>
                                             </thead>
                                             <tbody>
-                                                {filteredReports.map(r => <DisciplineRow key={r.id} report={r} />)}
+                                                {loading
+                                                    ? <SkeletonRows rows={3} cols={4} />
+                                                    : filteredReports.map(r => <DisciplineRow key={r.id} report={r} />)}
                                             </tbody>
                                         </table>
                                     </div>
@@ -257,6 +268,11 @@ export function StudentDiscipline() {
                             </div>
                         </div>
 
+                        {/* The policy panels below are static, but they wait for the
+                            records: on a phone real rows wrap taller than skeleton
+                            rows, and these panels were pushed down as they landed.
+                            Drawn after, they are added beneath instead. */}
+                        {!loading && <>
                         {/* Code of conduct — static school policy. One panel, the
                             same shape as the records above and the appeals below;
                             the categories are sections inside it. It used to be a
@@ -288,6 +304,7 @@ export function StudentDiscipline() {
                                 </div>
                             </div>
                         </div>
+                        </>}
 
                     </DashboardContent>
                 </main>

@@ -36,7 +36,9 @@ describe('StudentDiscipline', () => {
 
         renderWithRouter(<StudentDiscipline />)
 
-        expect(screen.getByText('Loading records…')).toBeInTheDocument()
+        // Skeleton rows inside the real table, announced to screen readers.
+        expect(screen.getAllByText(/Loading/).length).toBeGreaterThan(0)
+        expect(screen.getByRole('table')).toBeInTheDocument()
     })
 
     it('renders discipline records and conduct stats once loaded', async () => {

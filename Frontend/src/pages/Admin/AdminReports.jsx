@@ -35,7 +35,11 @@ function ChartCard({ title, desc, children, loading }) {
                 <h2 className="card-title">{title}</h2>
                 {desc && <p className="card-description">{desc}</p>}
             </div>
-            <div className="card-content">
+            {/* Every state of the body - skeleton, chart, "no data" - stands
+                in the same 220px box the charts draw at, so the card is one
+                height from first paint to last and the grid rows below it do
+                not jump when the numbers land. */}
+            <div className="card-content adm-chart-body">
                 {loading ? <SkeletonChart /> : children}
             </div>
         </div>
@@ -192,10 +196,10 @@ export function AdminReports() {
         { icon: 'badge',        value: stats.teaching_staff    || 0,     label: 'Teaching Staff',   trend: 'Active',                                colorClass: 'info'    },
         { icon: 'pending_actions', value: stats.pending_approvals || 0,  label: 'Pending Approvals',trend: 'Awaiting review',                       colorClass: 'warning' },
     ] : [
-        { icon: 'groups',       value: '-', label: 'Total Students', colorClass: ''        },
-        { icon: 'trending_up',  value: '-', label: 'Avg Performance', colorClass: 'success' },
-        { icon: 'badge',        value: '-', label: 'Teaching Staff', colorClass: 'info'    },
-        { icon: 'pending_actions', value: '-', label: 'Pending Approvals', colorClass: 'warning' },
+        { icon: 'groups',       value: '-', label: 'Total Students', trend: '', colorClass: ''        },
+        { icon: 'trending_up',  value: '-', label: 'Avg Performance', trend: '', colorClass: 'success' },
+        { icon: 'badge',        value: '-', label: 'Teaching Staff', trend: '', colorClass: 'info'    },
+        { icon: 'pending_actions', value: '-', label: 'Pending Approvals', trend: '', colorClass: 'warning' },
     ]
 
     return (

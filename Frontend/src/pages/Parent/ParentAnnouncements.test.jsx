@@ -81,12 +81,14 @@ describe('ParentAnnouncements', () => {
     getPublishedAnnouncements.mockResolvedValue(ANNOUNCEMENTS)
     markAllAnnouncementsRead.mockResolvedValue({})
     renderWithRouter(<ParentAnnouncements />)
-    await waitFor(() => expect(screen.getByText('Mark all as read')).toBeInTheDocument())
+    const markAll = () => screen.getByRole('button', { name: /Mark all as read/ })
+    await waitFor(() => expect(markAll()).toBeEnabled())
 
-    fireEvent.click(screen.getByText('Mark all as read'))
+    fireEvent.click(markAll())
 
     await waitFor(() => expect(markAllAnnouncementsRead).toHaveBeenCalled())
     await waitFor(() => expect(screen.queryByText('Mark as read')).not.toBeInTheDocument())
-    expect(screen.queryByText('Mark all as read')).not.toBeInTheDocument()
+    // Stays in place (so the toolbar never reflows), just with nothing left to do.
+    expect(markAll()).toBeDisabled()
   })
 })

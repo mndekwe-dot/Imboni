@@ -7,6 +7,8 @@ import { useSchoolBranding } from '../../hooks/useSchoolBranding'
 import { useBrandedTab } from '../../hooks/useBrandedTab'
 import { useLibraryFeature } from '../../hooks/useLibraryFeature'
 import { useSchoolModules } from '../../hooks/useSchoolModules'
+import { getLibraryNavHint } from '../../hooks/libraryFeatureCache'
+import { getModulesNavHint } from '../../hooks/schoolModulesCache'
 import { ROLE_HOME, readStoredUser } from '../../utils/roles'
 import { useLocation } from 'react-router'
 import { useNavBadges } from '../../hooks/useNavBadges'
@@ -50,12 +52,18 @@ export function Sidebar({ navItems, secondaryItems }) {
      pages apiece -- making one of them conditional would mean making all ten
      pages ask. `enabled` is null until the answer arrives, and a link is not
      shown on a maybe. */
-  const { enabled: libraryEnabled } = useLibraryFeature()
+  const { enabled: libraryLive } = useLibraryFeature()
   /* `feature: 'matron'` / `'boarding'` are parts an operator can switch off for a
      school (a day school has no use for them). Those are hidden only on an
      explicit `false`, never on a maybe: a failed check must not take a part of
      the product away from a school that is using it. */
-  const { modules } = useSchoolModules()
+  const { modules: liveModules } = useSchoolModules()
+  /* Until the live answers land, draw from the last ones this browser saw, so
+     the sidebar is its final height on first paint instead of growing a link
+     mid-load (see getLibraryNavHint). The live answer always wins. */
+  const [hints] = useState(() => ({ library: getLibraryNavHint(), modules: getModulesNavHint() }))
+  const libraryEnabled = libraryLive ?? hints.library
+  const modules = liveModules ?? hints.modules
   const visible = items => items.filter(item => {
     if (item.feature === 'library') return libraryEnabled === true
     if (item.feature) return modules?.[item.feature] !== false

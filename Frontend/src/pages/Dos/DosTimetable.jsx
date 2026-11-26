@@ -474,13 +474,6 @@ export function DosTimetablePanel() {
                 classVal={stream} onClassChange={setStream}
             />
 
-            {periodSource !== 'school' && periods && (
-                <div className="tt-notice">
-                    <span className="material-symbols-rounded" aria-hidden="true">info</span>
-                    <div>{t(periodSource === 'lessons' ? 'dos.timetable.periodsFromLessons' : 'dos.timetable.periodsNotSet')}</div>
-                </div>
-            )}
-
             <div className="card">
                 <div className="card-header">
                     <h2 className="card-title">
@@ -506,6 +499,16 @@ export function DosTimetablePanel() {
                     ) : loading || !periods ? (
                         <SkeletonTable rows={7} cols={6} label={t('dos.timetable.loadingTimetable')} />
                     ) : (
+                        <>
+                        {/* Inside the card, drawn with the grid it explains. Above
+                            the card it arrived after the card was on screen and
+                            pushed it ~60px down. */}
+                        {periodSource !== 'school' && (
+                            <div className="tt-notice">
+                                <span className="material-symbols-rounded" aria-hidden="true">info</span>
+                                <div>{t(periodSource === 'lessons' ? 'dos.timetable.periodsFromLessons' : 'dos.timetable.periodsNotSet')}</div>
+                            </div>
+                        )}
                         <Timetable
                             type="academic"
                             classId={classId}
@@ -515,6 +518,7 @@ export function DosTimetablePanel() {
                             schedules={schedules}
                             onMoveSlot={handleMoveSlot}
                         />
+                        </>
                     )}
                 </div>
             </div>
