@@ -1,3 +1,4 @@
+import { SkeletonLine } from '../ui/Skeleton'
 import { asButton } from '../../utils/a11y'
 export function AnnouncementItem({
     type = 'general',
@@ -47,5 +48,33 @@ export function AnnouncementItem({
                 </button>
             </div>
         </div>
+    )
+}
+
+/**
+ * The staff announcement list (Discipline, DOS) while it loads: their shared
+ * `.ann-item` markup -- author avatar, title over a sub-line, category badge,
+ * a two-line excerpt, footer -- with bars for the words, so each placeholder is
+ * the size of the item that replaces it.
+ */
+export function StaffAnnouncementSkeleton({ count = 3, label }) {
+    return (
+        <>
+            <span className="sr-only" role="status" aria-live="polite">{label}</span>
+            {Array.from({ length: count }, (_, i) => (
+                <div key={i} className="ann-item" aria-hidden="true">
+                    <div className="ann-item-header">
+                        <div className="ann-avatar"><span className="skel skel-fill" /></div>
+                        <div className="ann-item-meta">
+                            <div className="ann-item-title"><SkeletonLine width={`${45 + (i % 3) * 12}%`} /></div>
+                            <div className="ann-item-sub"><SkeletonLine width="9rem" /></div>
+                        </div>
+                        <span className="ann-badge"><SkeletonLine width="3.5rem" /></span>
+                    </div>
+                    <p className="ann-excerpt"><SkeletonLine width="100%" /><br /><SkeletonLine width="70%" /></p>
+                    <div className="ann-item-footer"><span className="ann-views"><SkeletonLine width="4rem" /></span></div>
+                </div>
+            ))}
+        </>
     )
 }

@@ -8,7 +8,7 @@ import { carryArrears, getArrears } from '../../api/finance'
 import { useToast } from '../../context/ToastContext'
 import { errorMessage } from '../../utils/errors'
 import { Money } from './FinanceShell'
-import { SkeletonList } from '../../components/ui/Skeleton'
+import { SkeletonRowList } from '../../components/ui/Skeleton'
 
 /**
  * Money families still owe from terms that have finished, and the button that
@@ -73,7 +73,7 @@ export function ArrearsPanel() {
 
             <ListSection icon="history" title={t('finance.income.arrearsTitle')}
                 count={loading ? null : <Money value={arrears.total} />}>
-                {loading ? <SkeletonList items={3} /> : (
+                {loading ? <SkeletonRowList items={3} iconClassName="" /> : (
                     <>
                         <p className="u-muted u-sm">{t('finance.income.arrearsNote')}</p>
                         <ul className="row-list mt-1">

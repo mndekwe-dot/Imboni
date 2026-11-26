@@ -18,7 +18,7 @@ import { DashboardContent } from '../../components/layout/DashboardContent'
 import { useToast } from '../../context/ToastContext'
 import { errorMessage } from '../../utils/errors'
 import { confirmDialog } from '../../utils/confirm'
-import { SkeletonList, SkeletonTable } from '../../components/ui/Skeleton'
+import { SkeletonRowList, SkeletonRows } from '../../components/ui/Skeleton'
 
 const TYPE_META = {
     incident:    { cls: 'negative', key: 'typeIncident'    },
@@ -197,9 +197,7 @@ export function DisDashboard() {
                                     <Link to="/discipline/students?tab=reports" className="btn btn-outline btn-sm">{t('common.viewAll')}</Link>
                                 </div>
                                 <div className="card-content">
-                                    {loading ? (
-                                        <SkeletonTable rows={4} cols={4} label={t('dis.dashboard.loading')} />
-                                    ) : incidents.length === 0 ? (
+                                    {!loading && incidents.length === 0 ? (
                                         <p className="dis-card-empty">{t('dis.dashboard.noRecentIncidents')}</p>
                                     ) : (
                                         <div className="table-responsive">
@@ -215,7 +213,7 @@ export function DisDashboard() {
                                                     </tr>
                                                 </thead>
                                                 <tbody>
-                                                    {incidents.map(inc => <IncidentRow key={inc.id} {...inc} />)}
+                                                    {loading ? <SkeletonRows rows={4} cols={6} /> : incidents.map(inc => <IncidentRow key={inc.id} {...inc} />)}
                                                 </tbody>
                                             </table>
                                         </div>
@@ -315,7 +313,7 @@ export function DisDashboard() {
                                     </div>
                                     <div className="card-content">
                                         {loading ? (
-                                            <SkeletonList items={3} flush label={t('dis.dashboard.loading')} />
+                                            <SkeletonRowList items={3} figure={false} label={t('dis.dashboard.loading')} as="div" listClassName="disc-activity-list" itemClassName="disc-activity-item" iconClassName="disc-activity-icon" mainClassName="" />
                                         ) : staff.length === 0 ? (
                                             <p className="u-muted">{t('dis.dashboard.noStaff')}</p>
                                         ) : (

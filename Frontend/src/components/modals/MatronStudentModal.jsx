@@ -9,7 +9,7 @@ import { errorMessage } from '../../utils/errors'
 import { classLabel } from '../../utils/classes'
 import '../../styles/components.css'
 import '../../styles/matron.css'
-import { SkeletonList } from '../ui/Skeleton'
+import { SkeletonRowList } from '../ui/Skeleton'
 
 /**
  * One boarder, opened from the roll.
@@ -158,7 +158,8 @@ export function MatronStudentModal({ student, onClose, onMedicalChange }) {
 
             <h3 className="stu-modal-section">{t('matron.students.recentRecord')}</h3>
             {loading ? (
-                <SkeletonList items={3} />
+                <SkeletonRowList items={3} listClassName="stu-modal-record" itemClassName="stu-modal-record-row"
+                    iconClassName="incident-type-tag" mainClassName="stu-modal-record-body" figure={false} />
             ) : incidents.length === 0 ? (
                 <p className="empty-note">{t('matron.students.noRecord')}</p>
             ) : (

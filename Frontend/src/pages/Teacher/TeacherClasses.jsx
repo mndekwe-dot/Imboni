@@ -20,7 +20,7 @@ import { useSchoolConfig } from '../../hooks/useSchoolConfig'
 import { sectionsFromClasses } from '../../utils/classes'
 import { useToast } from '../../context/ToastContext'
 import { partialLoad } from '../../utils/errors'
-import { SkeletonList, SkeletonTable } from '../../components/ui/Skeleton'
+import { SkeletonLine } from '../../components/ui/Skeleton'
 
 const CARD_BG = ['var(--info-surface)', 'var(--success-surface)', 'var(--cat-violet-surface)', 'var(--warning-surface)', 'var(--primary-surface)', 'var(--cat-rose-surface)']
 
@@ -48,6 +48,74 @@ function roomLabel(t, room) {
 }
 
 // ── Class Card ────────────────────────────────────────────────────────────────
+
+/* ── Loading shapes ───────────────────────────────────────────────────────
+   Each is the real markup with bars only where data goes; fixed words (stat
+   labels, button text) stay as they will be, so the placeholder IS the layout. */
+
+function ClassCardSkeleton({ colorIndex }) {
+    const { t } = useTranslation()
+    return (
+        <div className="class-detail-card" style={{ background: CARD_BG[colorIndex % CARD_BG.length] }} aria-hidden="true">
+            <div className="class-header">
+                <div className="class-title-section">
+                    <h3><SkeletonLine width="4rem" /></h3>
+                    <span className="class-subject"><SkeletonLine width="7rem" /></span>
+                </div>
+            </div>
+            <div className="class-stats">
+                <div className="stat-item">
+                    <div className="stat-value"><SkeletonLine width="2rem" /></div>
+                    <div className="stat-label">{t('teacher.classes.students')}</div>
+                </div>
+                <div className="stat-item">
+                    <div className="stat-value"><SkeletonLine width="2.5rem" /></div>
+                    <div className="stat-label">{t('common.avgScore')}</div>
+                </div>
+            </div>
+            <div className="class-actions">
+                <span className="btn btn-primary btn-sm" aria-disabled="true">
+                    <span className="material-symbols-rounded icon-sm">group</span>{t('teacher.classes.viewStudents')}
+                </span>
+                <span className="btn btn-outline btn-sm" aria-disabled="true">
+                    <span className="material-symbols-rounded icon-sm">edit_note</span>{t('teacher.classes.enterResults')}
+                </span>
+            </div>
+        </div>
+    )
+}
+
+function PickListSkeleton() {
+    return (
+        <div className="asgn-pick-list" aria-hidden="true">
+            {Array.from({ length: 3 }, (_, i) => (
+                <div key={i} className="asgn-pick-btn">
+                    <div>
+                        <div className="asgn-pick-title"><SkeletonLine width={`${8 + (i % 2) * 3}rem`} /></div>
+                        <div className="asgn-pick-meta"><SkeletonLine width="12rem" /></div>
+                    </div>
+                    <span className="material-symbols-rounded asgn-pick-chevron">chevron_right</span>
+                </div>
+            ))}
+        </div>
+    )
+}
+
+function ScoreRowsSkeleton({ rows = 6 }) {
+    return Array.from({ length: rows }, (_, i) => (
+        <div key={i} className="score-row score-grid-2" aria-hidden="true">
+            <div className="score-student-cell">
+                <div className="student-avatar score-avatar"><span className="skel skel-fill" /></div>
+                <div className="score-student-info">
+                    <div className="score-student-name"><SkeletonLine width={`${7 + (i % 3)}rem`} /></div>
+                    <div className="score-student-code"><SkeletonLine width="5rem" /></div>
+                </div>
+            </div>
+            <div className="score-input-cell u-row-sm"><div className="score-input skel-input" /></div>
+        </div>
+    ))
+}
+
 function ClassCard({ cls, colorIndex, onOpenStudents, onEnterResults }) {
     const { t } = useTranslation()
     const bg = CARD_BG[colorIndex % CARD_BG.length]
@@ -338,7 +406,7 @@ function ResultsModal({ cls, onClose }) {
         <Modal title={t('teacher.classes.enterResultsFor', { class: cls.class_name })} icon="edit_note" onClose={onClose} size="wide">
             <p className="modal-desc">{t('teacher.classes.pickIntro')} <strong>{cls.class_name}</strong>.</p>
             {loadingInit ? (
-                <SkeletonList items={3} />
+                <PickListSkeleton />
             ) : (
                 <div className="asgn-pick-list">
                     <button className="asgn-pick-btn" onClick={openNew}>
@@ -394,15 +462,16 @@ function ResultsModal({ cls, onClose }) {
                         <strong>{cls.class_name}</strong> · {cls.subject_name} · {t('teacher.classes.maxLabel')}<strong>{max}</strong>
                     </div>
                 </div>
-                {loadingRows ? (
-                    <SkeletonTable rows={6} cols={3} label={t('teacher.classes.loadingScores')} />
-                ) : (
+                {/* The score sheet with its real header and skeleton rows while
+                    the class loads. */}
+                {(
                     <div className="score-table-body">
                         <div className="score-table-head score-grid-2">
                             <span>{t('common.student')}</span>
                             <span className="center">{t('teacher.classes.scoreOutOf', { max })}</span>
                         </div>
-                        {students.map(student => {
+                        {loadingRows && <span className="sr-only" role="status" aria-live="polite">{t('teacher.classes.loadingScores')}</span>}
+                        {loadingRows ? <ScoreRowsSkeleton /> : students.map(student => {
                             const scoreVal = scores[student.student_id] ?? ''
                             const pct = scoreVal !== '' ? (parseFloat(scoreVal) / max) * 100 : null
                             const grade = pct != null ? getGrade(pct) : null
@@ -694,7 +763,10 @@ export function TeacherClasses() {
                                 </div>
                                 <div className="classes-wrap-body">
                                     {loadingClasses ? (
-                                        <SkeletonList items={4} flush label={t('common.loadingClasses')} />
+                                        <div className="classes-grid">
+                                            <span className="sr-only" role="status" aria-live="polite">{t('common.loadingClasses')}</span>
+                                            {Array.from({ length: 4 }, (_, i) => <ClassCardSkeleton key={i} colorIndex={i} />)}
+                                        </div>
                                     ) : classesError ? (
                                         <div className="tc-load-err">
                                             <span className="material-symbols-rounded tc-load-err-icon" aria-hidden="true">error</span>

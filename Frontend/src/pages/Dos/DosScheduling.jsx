@@ -29,7 +29,7 @@ import { errorMessage } from '../../utils/errors'
 import { saveWithClashCheck } from '../../utils/examClash'
 import { confirmDialog } from '../../utils/confirm'
 import { asButton } from '../../utils/a11y'
-import { SkeletonCards } from '../../components/ui/Skeleton'
+import { SkeletonLine } from '../../components/ui/Skeleton'
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 
@@ -728,9 +728,11 @@ tr:nth-child(odd)  td:not(.date-cell) { background:#fff; }
                                         </div>
 
                                         {/* ── Month calendar ── */}
-                                        {examsLoading ? (
-                                            <SkeletonCards count={1} lines={9} label={t('dos.scheduling.loadingExams')} />
-                                        ) : (
+                                        {/* The month grid is the calendar's, not the data's, so it
+                                            draws at once; while the exams load only the count is a
+                                            bar and the days are empty. */}
+                                        {examsLoading && <span className="sr-only" role="status" aria-live="polite">{t('dos.scheduling.loadingExams')}</span>}
+                                        {(
                                             <div className="es-cal-month-wrap">
 
                                                 {/* Navigation */}
@@ -744,7 +746,7 @@ tr:nth-child(odd)  td:not(.date-cell) { background:#fff; }
                                                     </button>
                                                     <span className="es-cal-month-title">{monthName(calYear, calMonth)} {calYear}</span>
                                                     <span className="es-cal-month-count">
-                                                        {t('dos.scheduling.examsThisMonth', {
+                                                        {examsLoading ? <SkeletonLine width="5rem" /> : t('dos.scheduling.examsThisMonth', {
                                                             count: filteredExams.filter(e => {
                                                                 const d = new Date(e.exam_date+'T00:00:00')
                                                                 return d.getFullYear()===calYear && d.getMonth()===calMonth

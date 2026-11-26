@@ -24,7 +24,7 @@ import {
     getTeacherAttendanceStudents,
     markTeacherAttendance,
 } from '../../api/teacher'
-import { SkeletonPage, SkeletonTable } from '../../components/ui/Skeleton'
+import { SkeletonLine, SkeletonPage } from '../../components/ui/Skeleton'
 
 const STATUS_COLORS = {
     present: 'var(--success)',
@@ -266,9 +266,10 @@ export function TeacherAttendance() {
 
                                 {!classKey ? (
                                     <EmptyState icon="fact_check" title={t('common.noClassSelected')} description={t('teacher.attendance.pickerHintAttendance')} />
-                                ) : loadingStudents ? (
-                                    <SkeletonTable rows={8} cols={5} label={t('common.loadingStudents')} />
                                 ) : (
+                                    /* While the class loads this is the real register: the
+                                       mini-stat strip with bars for its figures and the table
+                                       in its own loading state, so nothing moves on arrival. */
                                     <>
                                         <div className="mini-stats-row">
                                             {[
@@ -279,13 +280,15 @@ export function TeacherAttendance() {
                                                 { label: 'Weekly Rate', value: stats ? `${stats.weekly_rate}%` : '-', color: 'var(--primary)' },
                                             ].map(s => (
                                                 <div key={s.label} className="mini-stat">
-                                                    <div className="mini-stat-value">{s.value}</div>
+                                                    <div className="mini-stat-value">{loadingStudents ? <SkeletonLine width="2rem" /> : s.value}</div>
                                                     <div className="mini-stat-label">{s.label}</div>
                                                 </div>
                                             ))}
                                         </div>
 
                                         <DataTable
+                                            loading={loadingStudents}
+                                            loadingLabel={t('common.loadingStudents')}
                                             title={`${classKey} Attendance`}
                                             data={students}
                                             columns={['Student', 'Status', 'Notes']}
@@ -330,7 +333,7 @@ export function TeacherAttendance() {
                                             emptyDesc={`No students are enrolled in ${classKey} this term.`}
                                         />
 
-                                        <div className="modal-confirm-actions">
+                                        {!loadingStudents && <div className="modal-confirm-actions">
                                             <button className="btn btn-outline" onClick={() => {
                                                 const reset = {}
                                                 students.forEach(s => { reset[s.student_id] = { status: s.status ?? 'present', notes: s.notes ?? '' } })
@@ -340,7 +343,7 @@ export function TeacherAttendance() {
                                                 <span className="material-symbols-rounded icon-sm" aria-hidden="true">save</span>
                                                 {saving ? 'Saving…' : 'Save Attendance'}
                                             </button>
-                                        </div>
+                                        </div>}
                                     </>
                                 )}
                             </>

@@ -14,7 +14,7 @@ import '../../styles/components.css'
 import '../../styles/tables.css'
 import '../../styles/finance.css'
 import { formatAmount } from '../../utils/money'
-import { SkeletonList } from '../../components/ui/Skeleton'
+import { SkeletonPage } from '../../components/ui/Skeleton'
 
 export { formatAmount }
 
@@ -50,7 +50,7 @@ export function FinanceShell({ title, subtitle, actions, children }) {
                     <DashboardContent>
                         {enabled === false
                             ? <FinanceNotInPlan />
-                            : loading ? <SkeletonList items={3} />
+                            : loading ? <SkeletonPage variant="table" />
                                 : children}
                     </DashboardContent>
                 </main>

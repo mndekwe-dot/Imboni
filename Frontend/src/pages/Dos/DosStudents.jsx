@@ -26,7 +26,7 @@ import { formatDate } from '../../utils/date'
 import { downloadCsv, failedRowsTable } from '../../utils/exportTable'
 import { Student360Modal } from '../../components/modals/Student360Modal'
 import { SearchBar } from '../../components/ui/SearchBar'
-import { SkeletonText } from '../../components/ui/Skeleton'
+import { SkeletonDetailGrid, SkeletonLine } from '../../components/ui/Skeleton'
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 const AVATAR_COLORS = ['var(--primary)', 'var(--success-text)', 'var(--warning-text)', 'var(--cat-indigo)', 'var(--destructive)', 'var(--info-text)', 'var(--cat-violet)', 'var(--cat-rose)']
@@ -502,7 +502,22 @@ function StudentDetailDrawer({ studentId, onClose, onStudentUpdated }) {
                 </div>
             }
         >
-            {loading && <SkeletonText lines={6} label={t('common.loading')} />}
+            {loading && (
+                /* The profile row's own shape -- avatar, name, code and class,
+                   status pill -- then the record's detail fields as bars. */
+                <>
+                    <span className="sr-only" role="status" aria-live="polite">{t('common.loading')}</span>
+                    <div className="dos-profile-row" aria-hidden="true">
+                        <div className="dos-profile-av"><span className="skel skel-fill" /></div>
+                        <div className="dos-flex-min">
+                            <div className="dos-profile-name"><SkeletonLine width="10rem" /></div>
+                            <div className="dos-profile-meta"><SkeletonLine width="8rem" /></div>
+                            <div className="dos-badge-row"><span className="dos-status-pill"><SkeletonLine width="3rem" /></span></div>
+                        </div>
+                    </div>
+                    <SkeletonDetailGrid items={6} quiet />
+                </>
+            )}
 
             {!loading && student && (
                 <>

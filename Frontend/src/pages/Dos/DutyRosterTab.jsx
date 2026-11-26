@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Modal } from '../../components/ui/Modal'
 import { useToast } from '../../context/ToastContext'
-import { SkeletonTable } from '../../components/ui/Skeleton'
+import { SkeletonTitledCards } from '../../components/ui/Skeleton'
 import {
     getTerms, getDutyPosts, createDutyPost, updateDutyPost, deleteDutyPost,
     getDutyRoster, generateDutyRoster, commitDutyRoster,
@@ -272,7 +272,7 @@ export function DutyRosterTab() {
         catch { toast.error(t('dos.duty.deletePostFailed')) }
     }
 
-    if (loading) return <SkeletonTable rows={6} cols={4} />
+    if (loading) return <SkeletonTitledCards titles={[t('dos.duty.posts'), t('dos.duty.rosterTitle')]} />
 
     // Group the saved roster by day for display.
     const byDay = roster.reduce((acc, r) => {

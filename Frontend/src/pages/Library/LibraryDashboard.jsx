@@ -10,7 +10,7 @@ import { errorMessage } from '../../utils/errors'
 import { formatDate } from '../../utils/date'
 import { getLibraryDashboard } from '../../api/library'
 import { LibraryShell } from './LibraryShell'
-import { SkeletonList } from '../../components/ui/Skeleton'
+import { SkeletonRowList } from '../../components/ui/Skeleton'
 
 /** The desk at a glance: what is out, what is late, what is waiting to be bought. */
 export function LibraryDashboard() {
@@ -40,7 +40,7 @@ export function LibraryDashboard() {
         <LibraryShell title={t('library.dashboard.title')} subtitle={t('library.dashboard.subtitle')}>
             <div className="portal-stat-grid mb-1-5">
                 {stats.map((s, i) => (
-                    <StatCard key={i} {...s} value={loading ? '-' : (s.value ?? 0)} />
+                    <StatCard loading={loading} key={i} {...s} value={loading ? '-' : (s.value ?? 0)} />
                 ))}
             </div>
 
@@ -51,7 +51,7 @@ export function LibraryDashboard() {
                     count={loading ? null : t('library.loanCount', { count: data?.due_soon?.length ?? 0 })}
                 >
                     {loading ? (
-                        <SkeletonList items={3} />
+                        <SkeletonRowList items={3} listClassName="lib-due-list" itemClassName="lib-due-row" iconClassName="material-symbols-rounded icon-sm" mainClassName="lib-due-main" />
                     ) : !data?.due_soon?.length ? (
                         <EmptyState
                             icon="event_available"
@@ -80,7 +80,7 @@ export function LibraryDashboard() {
                     count={loading ? null : t('library.titleCount', { count: data?.popular?.length ?? 0 })}
                 >
                     {loading ? (
-                        <SkeletonList items={3} />
+                        <SkeletonRowList items={3} as="ol" listClassName="lib-popular-list" itemClassName="lib-popular-row" iconClassName="lib-rank" mainClassName="lib-due-main" />
                     ) : !data?.popular?.length ? (
                         <EmptyState
                             icon="menu_book"

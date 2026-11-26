@@ -29,7 +29,7 @@ import '../../styles/layout.css'
 import '../../styles/components.css'
 import '../../styles/dos.css'
 import '../../styles/discipline.css'
-import { SkeletonList } from '../../components/ui/Skeleton'
+import { SkeletonRows } from '../../components/ui/Skeleton'
 import '../../styles/tables.css'
 
 // ─── Constants ───────────────────────────────────────────────────────────────
@@ -143,13 +143,13 @@ function StudentAttendanceTab({ sections }) {
 
                 <div className="card-content">
                     {error   && <p className="att-state-error">{error}</p>}
-                    {!error && loading && <SkeletonList items={3} />}
                     {!error && !loading && students.length === 0 && (
                         <p className="att-state">
                             {t('dos.attendance.noStudents')}
                         </p>
                     )}
-                    {!error && !loading && students.length > 0 && (
+                    {/* Loading draws the real register with skeleton rows. */}
+                    {!error && (loading || students.length > 0) && (
                         <>
                             <div className="data-table-wrap framed">
                                 <table className="data-table">
@@ -162,7 +162,7 @@ function StudentAttendanceTab({ sections }) {
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        {students.map(student => (
+                                        {loading ? <SkeletonRows rows={6} cols={showClassCol ? 9 : 8} avatarFirst /> : students.map(student => (
                                             <tr key={student.student_id}>
                                                 <td>
                                                     <div className="tm-teacher-cell">
@@ -185,7 +185,7 @@ function StudentAttendanceTab({ sections }) {
                                     </tbody>
                                 </table>
                             </div>
-                            <PaginationBar page={page} totalPages={totalPages} totalCount={totalCount} label="students" onPage={setPage} />
+                            {!loading && <PaginationBar page={page} totalPages={totalPages} totalCount={totalCount} label="students" onPage={setPage} />}
                         </>
                     )}
                 </div>
@@ -311,11 +311,10 @@ function TeacherAttendanceTab() {
                 </div>
 
                 <div className="card-content">
-                    {!error && loading && <SkeletonList items={3} />}
                     {!error && !loading && teachers.length === 0 && (
                         <p className="att-state">{t('dos.attendance.noTeachers')}</p>
                     )}
-                    {!error && !loading && teachers.length > 0 && (
+                    {!error && (loading || teachers.length > 0) && (
                         <>
                             <div className="data-table-wrap framed">
                                 <table className="data-table">
@@ -327,7 +326,7 @@ function TeacherAttendanceTab() {
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        {teachers.map(t => {
+                                        {loading ? <SkeletonRows rows={6} cols={8} avatarFirst /> : teachers.map(t => {
                                             const tEdits = edits[t.teacher_id] ?? t.days
                                             const presentCnt = DAY_KEYS.filter(d => tEdits[d] === 'present').length
                                             const rate = Math.round(presentCnt / 5 * 100)
@@ -361,7 +360,7 @@ function TeacherAttendanceTab() {
                                     </tbody>
                                 </table>
                             </div>
-                            <PaginationBar page={page} totalPages={totalPages} totalCount={totalCount} label="teachers" onPage={setPage} />
+                            {!loading && <PaginationBar page={page} totalPages={totalPages} totalCount={totalCount} label="teachers" onPage={setPage} />}
                         </>
                     )}
                 </div>

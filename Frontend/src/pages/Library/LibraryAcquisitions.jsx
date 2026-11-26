@@ -12,7 +12,7 @@ import { formatDate } from '../../utils/date'
 import { readStoredUser } from '../../utils/roles'
 import { createAcquisition, decideAcquisition, getAcquisitions, receiveAcquisition } from '../../api/library'
 import { LibraryShell } from './LibraryShell'
-import { SkeletonList } from '../../components/ui/Skeleton'
+import { SkeletonRowList } from '../../components/ui/Skeleton'
 
 const FILTERS = ['all', 'pending', 'approved', 'received', 'declined']
 
@@ -94,9 +94,9 @@ export function LibraryAcquisitions() {
             {showNew && <RequestForm onClose={() => setShowNew(false)} onSave={handleCreate} />}
 
             <div className="portal-stat-grid mb-1-5">
-                <StatCard icon="pending_actions" value={loading ? '-' : pending}
+                <StatCard loading={loading} icon="pending_actions" value={loading ? '-' : pending}
                     label={t('library.acquisitions.awaitingDecision')} colorClass="warning" />
-                <StatCard icon="local_shipping" value={loading ? '-' : awaitingDelivery}
+                <StatCard loading={loading} icon="local_shipping" value={loading ? '-' : awaitingDelivery}
                     label={t('library.acquisitions.awaitingDelivery')} colorClass="info" />
             </div>
 
@@ -121,7 +121,7 @@ export function LibraryAcquisitions() {
                 count={loading ? null : t('library.requestCount', { count: rows.length })}
             >
                 {loading ? (
-                    <SkeletonList items={3} />
+                    <SkeletonRowList items={3} listClassName="lib-loan-list" itemClassName="lib-loan-row" iconClassName="lib-loan-icon" mainClassName="lib-loan-main" />
                 ) : rows.length === 0 ? (
                     <EmptyState
                         icon="shopping_cart"

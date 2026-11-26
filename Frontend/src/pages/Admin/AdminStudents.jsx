@@ -23,7 +23,7 @@ import { useToast } from '../../context/ToastContext'
 import { partialLoad } from '../../utils/errors'
 import { useDebouncedValue } from '../../hooks/useDebouncedValue'
 import { ModalOverlay } from '../../components/ui/ModalOverlay'
-import { SkeletonText } from '../../components/ui/Skeleton'
+import { SkeletonLine, SkeletonRowList } from '../../components/ui/Skeleton'
 
 function initials(name = '') {
     return name.split(' ').filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('')
@@ -124,8 +124,25 @@ function StudentDetailModal({ student, onClose }) {
                 </div>
 
                 {loading ? (
-                    <div className="modal-body">
-                        <SkeletonText lines={6} label={t('admin.students.loadingProfile')} />
+                    /* The profile's own grid with its real field names, values as
+                       bars, then the term results heading over row placeholders. */
+                    <div className="modal-body adm-student-body">
+                        <span className="sr-only" role="status" aria-live="polite">{t('admin.students.loadingProfile')}</span>
+                        <div aria-hidden="true">
+                            <p className="adm-modal-label">{t('admin.students.profile')}</p>
+                            <div className="adm-profile-grid">
+                                {[t('common.class'), t('common.dormitory'), t('common.status'), t('admin.students.gpa')].map(label => (
+                                    <div key={label} className="adm-profile-row">
+                                        <span className="adm-profile-key">{label}</span>
+                                        <span className="adm-profile-val"><SkeletonLine width="5rem" /></span>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                        <div aria-hidden="true">
+                            <p className="adm-modal-label">{t('admin.students.termResults')}</p>
+                            <SkeletonRowList items={3} quiet iconClassName="" />
+                        </div>
                     </div>
                 ) : (
                     <div className="modal-body adm-student-body">

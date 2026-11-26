@@ -16,7 +16,8 @@ import {
 } from '../../api/library'
 import { printPdf } from '../../api/documents'
 import { LibraryShell } from './LibraryShell'
-import { SkeletonList, SkeletonTitle } from '../../components/ui/Skeleton'
+import { SkeletonDetailGrid, SkeletonTitle } from '../../components/ui/Skeleton'
+import { BookGridSkeleton } from './BookGridSkeleton'
 
 const CATEGORIES = ['all', 'textbook', 'fiction', 'nonfiction', 'reference', 'periodical', 'other']
 
@@ -118,11 +119,11 @@ export function LibraryCatalogue() {
             )}
 
             <div className="portal-stat-grid mb-1-5">
-                <StatCard icon="menu_book" value={loading ? '-' : totals.titles}
+                <StatCard loading={loading} icon="menu_book" value={loading ? '-' : totals.titles}
                     label={t('library.stats.titles')} colorClass="info" />
-                <StatCard icon="inventory_2" value={loading ? '-' : totals.copies}
+                <StatCard loading={loading} icon="inventory_2" value={loading ? '-' : totals.copies}
                     label={t('library.stats.copies')} />
-                <StatCard icon="check_circle" value={loading ? '-' : totals.available}
+                <StatCard loading={loading} icon="check_circle" value={loading ? '-' : totals.available}
                     label={t('library.stats.onShelf')} colorClass="success" />
             </div>
 
@@ -165,7 +166,7 @@ export function LibraryCatalogue() {
                 count={loading ? null : t('library.titleCount', { count: visible.length })}
             >
                 {loading ? (
-                    <SkeletonList items={3} />
+                    <BookGridSkeleton />
                 ) : visible.length === 0 ? (
                     <EmptyState
                         icon={search ? 'search_off' : 'menu_book'}
@@ -352,7 +353,7 @@ function BookDetail({ bookId, onClose, onDeleted, onCopyAdded }) {
                 )
             }
         >
-            {!book ? <SkeletonList items={3} /> : (
+            {!book ? <SkeletonDetailGrid items={4} className="lib-detail-grid" /> : (
                 <>
                     <dl className="lib-detail-grid">
                         <div><dt>{t('library.fields.author')}</dt><dd>{book.author || '-'}</dd></div>

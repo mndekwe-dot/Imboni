@@ -33,6 +33,14 @@ function Announce({ label, quiet }) {
     return <span className="sr-only" role="status" aria-live="polite">{label || t('common.loading')}</span>
 }
 
+/* A bar that is exactly one line of the text it stands in for: a non-breaking
+   space gives it the surrounding line's height, so a row, label or figure built
+   from these is the size of the real one at every font size and breakpoint.
+   Use it INSIDE the real text element (a <td>, a .figure-label, a title). */
+export function SkeletonLine({ width = '100%', className = '' }) {
+    return <span className={`skel skel-inline ${className}`} style={{ width }} aria-hidden="true">{' '}</span>
+}
+
 function Bar({ width = '100%', height, className = '' }) {
     return <div className={`skel ${className}`} style={{ width, height }} aria-hidden="true" />
 }
@@ -139,7 +147,7 @@ export function SkeletonRows({ rows = 5, cols = 4, avatarFirst = false, label, q
                             <div className="skel skel-cell" style={{ width: '60%' }} />
                         </div>
                     ) : (
-                        <div className="skel skel-cell" style={{ width: c === 0 ? '70%' : `${45 + ((r + c) % 3) * 15}%` }} aria-hidden="true" />
+                        <SkeletonLine width={c === 0 ? '70%' : `${45 + ((r + c) % 3) * 15}%`} />
                     )}
                 </td>
             ))}
@@ -189,13 +197,14 @@ export function SkeletonStatStrip({ count = 4, label, quiet = false }) {
  * column labels are not known yet; a page that has them passes `loading` to
  * DataTable itself and keeps its real headers.
  */
-export function SkeletonDataTable({ rows = 8, cols = 5, avatarFirst = true }) {
+export function SkeletonDataTable({ rows = 8, cols = 5, avatarFirst = true, title, label }) {
     return (
-        <div className="dt-container" aria-hidden="true">
-            <div className="dt-header">
-                <span className="dt-title"><span className="skel skel-title" /></span>
+        <div className="dt-container">
+            {label && <Announce label={label} />}
+            <div className="dt-header" aria-hidden="true">
+                <span className="dt-title">{title ?? <span className="skel skel-title" />}</span>
             </div>
-            <div className="dt-body">
+            <div className="dt-body" aria-hidden="true">
                 <table className="dt-table">
                     <thead>
                         <tr>
@@ -294,6 +303,173 @@ export function SkeletonTitle({ label }) {
         <>
             <span className="skel skel-heading" aria-hidden="true" />
             <span className="sr-only">{label || t('common.loading')}</span>
+        </>
+    )
+}
+
+/* ── Real-shape skeletons ──────────────────────────────────────────────────
+   Each one renders the page's OWN container classes with Line bars where the
+   data goes, so the placeholder is the layout that is coming, not a generic
+   stack of grey. Pick the one whose markup the loaded branch uses. */
+
+/**
+ * The shared `.row-list` (Finance, Library, Staff) or a list built the same way
+ * under other class names: an icon or avatar, a name over a caption, and a
+ * figure on the right.
+ *
+ *   <SkeletonRowList items={4} />
+ *   <SkeletonRowList listClassName="lib-loan-list" itemClassName="lib-loan-row"
+ *                    iconClassName="lib-loan-icon" mainClassName="lib-loan-main" />
+ */
+export function SkeletonRowList({
+    items = 3, label, quiet = false, figure = true, avatar = false,
+    listClassName = 'row-list', itemClassName = 'row-item',
+    iconClassName, mainClassName = 'row-main',
+    as: List = 'ul',   // 'div' for lists the page builds from divs
+}) {
+    const Item = List === 'ul' || List === 'ol' ? 'li' : 'div'
+    const icon = iconClassName ?? (avatar ? 'row-avatar' : 'row-icon')
+    return (
+        <>
+            <Announce label={label} quiet={quiet} />
+            <List className={listClassName} aria-hidden="true">
+                {Array.from({ length: items }, (_, i) => (
+                    <Item key={i} className={itemClassName}>
+                        {icon && <span className={icon}><span className="skel skel-fill" /></span>}
+                        <div className={mainClassName}>
+                            <div className="u-strong u-sm"><SkeletonLine width={`${50 + (i % 3) * 12}%`} /></div>
+                            <div className="text-xs-muted"><SkeletonLine width={`${65 + (i % 2) * 15}%`} /></div>
+                        </div>
+                        {figure && <span className="u-strong"><SkeletonLine width="4.5rem" /></span>}
+                    </Item>
+                ))}
+            </List>
+        </>
+    )
+}
+
+/**
+ * A grid of cards in the page's own grid class (`student-grid`,
+ * `disc-club-grid`, `lib-book-grid` ...): the columns and gaps are the real
+ * ones, so the placeholders sit exactly where the cards will.
+ */
+export function SkeletonGrid({ className, itemClassName = 'card', count = 3, lines = 3, label, quiet = false, media = false }) {
+    return (
+        <>
+            <Announce label={label} quiet={quiet} />
+            <div className={className} aria-hidden="true">
+                {Array.from({ length: count }, (_, i) => (
+                    <div key={i} className={`${itemClassName} skel-grid-item`}>
+                        {media && <div className="skel skel-media" />}
+                        <div className="u-strong"><SkeletonLine width="60%" /></div>
+                        {Array.from({ length: lines }, (_, l) => (
+                            <div key={l} className="text-xs-muted"><SkeletonLine width={l === lines - 1 ? '45%' : '85%'} /></div>
+                        ))}
+                    </div>
+                ))}
+            </div>
+        </>
+    )
+}
+
+/**
+ * A plain `.data-table` in its frame, with the page's REAL column headings and
+ * skeleton rows: for markup that builds its own table rather than <DataTable>
+ * (which has its own `loading` prop -- use that instead).
+ */
+export function SkeletonFramedTable({ headers = [], rows = 5, wrapClassName = 'data-table-wrap framed', avatarFirst = false, label, quiet = false }) {
+    return (
+        <div className={wrapClassName}>
+            <table className="data-table">
+                <thead><tr>{headers.map((h, i) => <th key={i}>{h}</th>)}</tr></thead>
+                <tbody><SkeletonRows rows={rows} cols={headers.length || 1} avatarFirst={avatarFirst} label={label} quiet={quiet} /></tbody>
+            </table>
+        </div>
+    )
+}
+
+/** The `.figure-strip` of headline numbers: an eyebrow label over a figure. */
+export function SkeletonFigureStrip({ count = 3, label, quiet = false }) {
+    return (
+        <>
+            <Announce label={label} quiet={quiet} />
+            <div className="figure-strip" aria-hidden="true">
+                {Array.from({ length: count }, (_, i) => (
+                    <div key={i}>
+                        <span className="figure-label"><SkeletonLine width="60%" /></span>
+                        <strong><SkeletonLine width="5rem" /></strong>
+                    </div>
+                ))}
+            </div>
+        </>
+    )
+}
+
+/** A settings form: label over input, in the page's own form grid. */
+export function SkeletonFormGrid({ fields = 4, className = 'form-grid', label, quiet = false }) {
+    return (
+        <>
+            <Announce label={label} quiet={quiet} />
+            <div className={className} aria-hidden="true">
+                {Array.from({ length: fields }, (_, i) => (
+                    <div key={i}>
+                        <div className="form-label"><SkeletonLine width="40%" /></div>
+                        <div className="form-input skel-input" />
+                    </div>
+                ))}
+            </div>
+        </>
+    )
+}
+
+/**
+ * A week grid in the timetable's frame: a header row of days and a column of
+ * period times, the shape <Timetable> draws once its slots arrive.
+ */
+export function SkeletonTimetable({ days = 5, periods = 7, label }) {
+    return (
+        <SkeletonFramedTable wrapClassName="table-responsive" rows={periods} label={label}
+            headers={[<SkeletonLine key="t" width="3rem" />, ...Array.from({ length: days }, (_, d) => <SkeletonLine key={d} width="4rem" />)]} />
+    )
+}
+
+/**
+ * A record's detail panel: term over value pairs in the page's own definition
+ * grid (`detail-grid`, `lib-detail-grid` ...).
+ */
+export function SkeletonDetailGrid({ items = 4, className = 'detail-grid', label, quiet = false }) {
+    return (
+        <>
+            <Announce label={label} quiet={quiet} />
+            <dl className={className} aria-hidden="true">
+                {Array.from({ length: items }, (_, i) => (
+                    <div key={i}>
+                        <dt><SkeletonLine width="45%" /></dt>
+                        <dd><SkeletonLine width={`${55 + (i % 3) * 15}%`} /></dd>
+                    </div>
+                ))}
+            </dl>
+        </>
+    )
+}
+
+/**
+ * Cards whose titles are fixed words, loading their contents: the real card
+ * header with its real title, and rows as bars beneath. For pages built from a
+ * few titled panels (planners, settings) where only the panel bodies are data.
+ *
+ *   <SkeletonTitledCards titles={[t('dos.duty.posts'), t('dos.duty.rosterTitle')]} />
+ */
+export function SkeletonTitledCards({ titles = [], rows = 3, label }) {
+    return (
+        <>
+            <Announce label={label} />
+            {titles.map((title, i) => (
+                <div key={i} className={`card${i < titles.length - 1 ? ' mb-1-5' : ''}`} aria-hidden="true">
+                    <div className="card-header"><h2 className="card-title">{title}</h2></div>
+                    <div className="card-content"><SkeletonRowList items={rows} quiet iconClassName="" /></div>
+                </div>
+            ))}
         </>
     )
 }

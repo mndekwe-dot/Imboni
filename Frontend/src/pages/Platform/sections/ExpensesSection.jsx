@@ -4,7 +4,7 @@ import { Modal } from '../../../components/ui/Modal'
 import { getExpenses, createExpense, updateExpense, deleteExpense } from '../../../api/platform'
 import { useToast } from '../../../context/ToastContext'
 import { errorMessage } from '../../../utils/errors'
-import { SkeletonList } from '../../../components/ui/Skeleton'
+import { SkeletonRows } from '../../../components/ui/Skeleton'
 
 const CATEGORIES = ['hosting', 'payments', 'domain', 'email', 'saas', 'other']
 const RECURRENCE = ['one_time', 'monthly', 'quarterly', 'yearly']
@@ -107,9 +107,7 @@ export function ExpensesSection() {
                     </Modal>
                 )}
 
-                {loading ? (
-                    <SkeletonList items={3} />
-                ) : items.length === 0 ? (
+                {!loading && items.length === 0 ? (
                     <p className="platform-muted">{x('empty')}</p>
                 ) : (
                     <div className="data-table-wrap">
@@ -121,7 +119,7 @@ export function ExpensesSection() {
                                 </tr>
                             </thead>
                             <tbody>
-                                {items.map(e => (
+                                {loading ? <SkeletonRows rows={5} cols={7} /> : items.map(e => (
                                     <tr key={e.id}>
                                         <td className="platform-strong">{e.name}</td>
                                         <td className="platform-muted">{e.vendor || '-'}</td>

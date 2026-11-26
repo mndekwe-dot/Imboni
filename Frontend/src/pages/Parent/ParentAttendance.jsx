@@ -17,7 +17,6 @@ import '../../styles/components.css'
 import '../../styles/parent.css'
 import { useToast } from '../../context/ToastContext'
 import { errorMessage } from '../../utils/errors'
-import { SkeletonList } from '../../components/ui/Skeleton'
 
 const toList = d => Array.isArray(d) ? d : (d?.results ?? [])
 
@@ -44,6 +43,10 @@ function AttendancePanel({ childId }) {
 
     return <AttendanceRecord stats={stats} loading={loading} loadMonth={loadMonth} />
 }
+
+// A month that never arrives: lets the record draw its own loading shape while
+// the page is still finding out which child to show.
+const STILL_LOADING = () => new Promise(() => {})
 
 export function ParentAttendance() {
     const toast = useToast()
@@ -81,7 +84,8 @@ export function ParentAttendance() {
 
                     <DashboardContent>
                         {loading ? (
-                            <SkeletonList items={3} />
+                            /* The attendance record itself, in its loading state. */
+                            <AttendanceRecord stats={null} loading loadMonth={STILL_LOADING} />
                         ) : !child ? (
                             <p className="u-pad u-muted">{t('parent.noChildren')}</p>
                         ) : (

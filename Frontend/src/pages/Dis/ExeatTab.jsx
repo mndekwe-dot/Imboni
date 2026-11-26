@@ -8,7 +8,7 @@ import { useToast } from '../../context/ToastContext'
 import { errorMessage } from '../../utils/errors'
 import { formatDateTime } from '../../utils/date'
 import { getExeats, createExeat, actOnExeat, searchDisStudents } from '../../api/discipline'
-import { SkeletonList } from '../../components/ui/Skeleton'
+import { SkeletonRows } from '../../components/ui/Skeleton'
 
 const REASONS = ['weekend', 'medical', 'family', 'event', 'other']
 
@@ -170,9 +170,7 @@ export function ExeatTab() {
                 </button>
             </div>
 
-            {loading ? (
-                <SkeletonList items={3} />
-            ) : shown.length === 0 ? (
+            {!loading && shown.length === 0 ? (
                 <EmptyState icon="badge" title={t('dis.exeat.emptyTitle')} description={t('dis.exeat.emptyDesc')} />
             ) : (
                 <div className="card">
@@ -190,7 +188,7 @@ export function ExeatTab() {
                                 </tr>
                             </thead>
                             <tbody>
-                                {shown.map(p => (
+                                {loading ? <SkeletonRows rows={4} cols={7} avatarFirst /> : shown.map(p => (
                                     <tr key={p.id}>
                                         <td><strong>{p.student_name}</strong><div className="cell-sub">{p.class_name}</div></td>
                                         <td>{t(`dis.exeat.reasons.${p.reason_type}`)}{p.reason ? <div className="cell-sub">{p.reason}</div> : null}</td>

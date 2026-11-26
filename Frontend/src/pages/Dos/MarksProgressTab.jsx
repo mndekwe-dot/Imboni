@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { getMarksProgress, remindTeachers } from '../../api/dos'
-import { SkeletonTable } from '../../components/ui/Skeleton'
+import { SkeletonDataTable } from '../../components/ui/Skeleton'
 import { EmptyState } from '../../components/ui/EmptyState'
 import { useToast } from '../../context/ToastContext'
 import { confirmDialog } from '../../utils/confirm'
@@ -65,7 +65,7 @@ export function MarksProgressTab() {
     }
 
     if (loading && !data) {
-        return <SkeletonTable rows={6} cols={6} label={t('dos.results.progress.loading')} />
+        return <SkeletonDataTable rows={6} cols={6} avatarFirst={false} title={t('dos.results.progress.title')} label={t('dos.results.progress.loading')} />
     }
     if (!data || data.cells.length === 0) {
         return <EmptyState icon="fact_check" title={t('dos.results.progress.empty')} />

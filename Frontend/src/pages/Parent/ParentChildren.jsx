@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react'
-import { SkeletonList } from '../../components/ui/Skeleton'
+import { SkeletonLine, SkeletonList } from '../../components/ui/Skeleton'
 import { ListSection } from '../../components/ui/ListSection'
 import { EmptyState } from '../../components/ui/EmptyState'
 import { useToast } from '../../context/ToastContext'
@@ -131,11 +131,30 @@ function ChildCard({ childId, card, fees, docs }) {
 }
 
 function LoadingCard() {
-    // Shaped like the child card that replaces it, so the grid does not
-    // reflow when the real one arrives.
+    // The child card itself with bars for the child's details: the header
+    // (avatar, name, class, status) and the academic section under its real
+    // title, so the grid does not reflow when the real card arrives.
+    const { t } = useTranslation()
     return (
-        <div className="card student-card pchild-loading-card">
-            <SkeletonList items={1} />
+        <div className="card student-card" aria-hidden="true">
+            <div className="student-card-header">
+                <div className="student-avatar-large"><span className="skel skel-fill" /></div>
+                <div className="student-meta">
+                    <h3><SkeletonLine width="9rem" /></h3>
+                    <p className="student-id-tag"><SkeletonLine width="4rem" /></p>
+                </div>
+                <div className="status-indicator"><span className="status-text"><SkeletonLine width="3.5rem" /></span></div>
+            </div>
+            <div className="card-content">
+                <section className="detail-section">
+                    <h4 className="section-title">
+                        <span className="material-symbols-rounded">menu_book</span> {t('parent.children.academicFocus')}
+                    </h4>
+                    <div className="subject-tags">
+                        {[4, 5, 3.5].map((w, i) => <span key={i} className="tag"><SkeletonLine width={`${w}rem`} /></span>)}
+                    </div>
+                </section>
+            </div>
         </div>
     )
 }
@@ -305,7 +324,10 @@ export function ParentChildren() {
                             count={loading ? null : t('parent.children.childCount', { count: children.length })}
                         >
                             {loading || !consentReady ? (
-                                <SkeletonList items={2} flush label={t('parent.children.loadingChildren')} />
+                                <>
+                                    <span className="sr-only" role="status" aria-live="polite">{t('parent.children.loadingChildren')}</span>
+                                    <div className="student-grid"><LoadingCard /><LoadingCard /></div>
+                                </>
                             ) : children.length === 0 ? (
                                 <EmptyState
                                     icon="family_restroom"

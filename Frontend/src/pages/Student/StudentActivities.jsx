@@ -18,10 +18,33 @@ import '../../styles/components.css'
 import '../../styles/student.css'
 import { useToast } from '../../context/ToastContext'
 import { partialLoad, errorMessage } from '../../utils/errors'
-import { SkeletonCards, SkeletonList } from '../../components/ui/Skeleton'
+import { SkeletonLine } from '../../components/ui/Skeleton'
 
 const TAB_ACTIVITIES = 'activities'
 const TAB_EVENTS     = 'events'
+
+/* Clubs while they load: the real `.actcard` -- name, category line, two-line
+   description, meta -- with bars for the words and the Join button's space. */
+function ActivityCardsSkeleton({ count = 3, label }) {
+    return (
+        <>
+            <span className="sr-only" role="status" aria-live="polite">{label}</span>
+            {Array.from({ length: count }, (_, i) => (
+                <div key={i} className="card mb-1 actcard" aria-hidden="true">
+                    <div className="actcard-row">
+                        <div>
+                            <div className="actcard-name"><SkeletonLine width={`${7 + (i % 3) * 2}rem`} /></div>
+                            <div className="actcard-cat"><SkeletonLine width="10rem" /></div>
+                            <p className="actcard-desc"><SkeletonLine width="100%" /><br /><SkeletonLine width="55%" /></p>
+                            <div className="actcard-meta"><span><SkeletonLine width="8rem" /></span></div>
+                        </div>
+                        <div className="u-shrink-0"><span className="btn btn-sm btn-outline"><SkeletonLine width="3rem" /></span></div>
+                    </div>
+                </div>
+            ))}
+        </>
+    )
+}
 
 function ActivityCard({ activity, enrolled, onJoin, onWithdraw, joining }) {
     const { t } = useTranslation()
@@ -156,7 +179,7 @@ export function StudentActivities() {
                         {/* Tab: Extracurricular Activities */}
                         {mainTab === TAB_ACTIVITIES && (
                             loading ? (
-                                <SkeletonCards count={3} lines={2} label={t('student.activities.loadingActivities')} />
+                                <ActivityCardsSkeleton label={t('student.activities.loadingActivities')} />
                             ) : (enrolled.length === 0 && available.length === 0) ? (
                                 <EmptyState
                                     icon="sports_soccer"
@@ -195,7 +218,20 @@ export function StudentActivities() {
                         {/* Tab: Upcoming Events */}
                         {mainTab === TAB_EVENTS && (
                             loading ? (
-                                <SkeletonList items={3} label={t('student.activities.loadingEvents')} />
+                                <>
+                                    <span className="sr-only" role="status" aria-live="polite">{t('student.activities.loadingEvents')}</span>
+                                    <ListSection icon="event" title={t('student.activities.upcomingEvents')} pad={false}>
+                                        {[0, 1, 2].map(i => (
+                                            <div key={i} className="assign-item act-event-item" aria-hidden="true">
+                                                <span className="assign-subject-dot"></span>
+                                                <div className="assign-info">
+                                                    <div className="assign-title"><SkeletonLine width={`${9 + (i % 2) * 3}rem`} /></div>
+                                                    <div className="assign-subject"><SkeletonLine width="7rem" /></div>
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </ListSection>
+                                </>
                             ) : events.length === 0 ? (
                                 <EmptyState
                                     icon="event"

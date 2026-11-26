@@ -13,7 +13,7 @@ import '../../styles/layout.css'
 import '../../styles/components.css'
 import '../../styles/tables.css'
 import '../../styles/library.css'
-import { SkeletonList } from '../../components/ui/Skeleton'
+import { SkeletonPage } from '../../components/ui/Skeleton'
 
 /**
  * The frame every librarian page sits in: rail, header, content — and the
@@ -48,7 +48,7 @@ export function LibraryShell({ title, subtitle, actions, children }) {
                     <DashboardContent>
                         {enabled === false
                             ? <LibraryNotInPlan />
-                            : loading ? <SkeletonList items={3} />
+                            : loading ? <SkeletonPage variant="table" />
                                 : children}
                     </DashboardContent>
                 </main>

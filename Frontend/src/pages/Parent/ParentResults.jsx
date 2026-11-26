@@ -20,7 +20,7 @@ const toList = d => Array.isArray(d) ? d : (d?.results ?? [])
 import '../../styles/layout.css'
 import '../../styles/components.css'
 import '../../styles/parent.css'
-import { SkeletonCards } from '../../components/ui/Skeleton'
+import { SkeletonFramedTable, SkeletonLine, SkeletonList } from '../../components/ui/Skeleton'
 
 function initials(name = '') {
     return name.split(' ').filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('')
@@ -114,6 +114,43 @@ function AssessmentItem({ title, assessment_type, score_display, grade }) {
             </div>
             <div className={`assessment-score ${cls}`}>{score_display}</div>
         </div>
+    )
+}
+
+
+/* A child's results while they load, from the page's own parts: the recent-
+   results card under its real title (the child is known by now) and real column
+   headings, then the two side cards with their real titles. Replaced whole. */
+function ResultsSkeleton({ childName }) {
+    const { t } = useTranslation()
+    return (
+        <>
+            <span className="sr-only" role="status" aria-live="polite">{t('common.loading')}</span>
+            <div className="card" aria-hidden="true">
+                <div className="card-header">
+                    <h3 className="card-title">{childName ? t('parent.results.recentFor', { name: childName }) : <SkeletonLine width="12rem" />}</h3>
+                    <span className="btn btn-outline btn-sm"><span className="material-symbols-rounded">download</span>{t('parent.results.reportCard')}</span>
+                </div>
+                <div className="card-content">
+                    <SkeletonFramedTable quiet wrapClassName="table-responsive" rows={4} headers={[
+                        t('common.subject'), t('common.type'), t('common.score'), t('common.grade'), t('common.date'),
+                    ]} />
+                </div>
+            </div>
+            <div className="grid-2 mt-1-5" aria-hidden="true">
+                <div className="card">
+                    <div className="card-header">
+                        <h3 className="card-title">{t('parent.results.recentAssessments')}</h3>
+                        <span className="badge badge-secondary">{t('parent.results.thisTerm')}</span>
+                    </div>
+                    <div className="card-content"><SkeletonList items={3} avatar={false} flush quiet /></div>
+                </div>
+                <div className="card">
+                    <div className="card-header"><h3 className="card-title">{t('parent.results.teacherReviews')}</h3></div>
+                    <div className="card-content"><SkeletonList items={2} flush quiet /></div>
+                </div>
+            </div>
+        </>
     )
 }
 
@@ -211,7 +248,7 @@ export function ParentResults() {
                             whole. Per-card skeletons grew into tables and pushed
                             the cards beneath them down twice as the data landed. */}
                         {loading || (child && loadingData) ? (
-                            <SkeletonCards count={2} lines={4} />
+                            <ResultsSkeleton childName={child?.student_name} />
                         ) : !child ? (
                             <p className="u-pad u-muted">{t('parent.results.noChildren')}</p>
                         ) : (

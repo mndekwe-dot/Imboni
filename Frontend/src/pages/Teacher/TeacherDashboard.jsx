@@ -31,7 +31,7 @@ import { useToast } from '../../context/ToastContext'
 import { partialLoad, errorMessage } from '../../utils/errors'
 import { ModalOverlay } from '../../components/ui/ModalOverlay'
 import { asButton } from '../../utils/a11y'
-import { SkeletonList } from '../../components/ui/Skeleton'
+import { SkeletonList, SkeletonStatStrip } from '../../components/ui/Skeleton'
 
 function barColor(v) {
     if (v >= 80) return 'var(--success)'
@@ -376,9 +376,24 @@ export function TeacherDashboard() {
                         </div>
 
                         {loading ? (
-                            <div className="dash-card">
-                                <SkeletonList items={3} />
-                            </div>
+                            /* The dashboard's own frame: the overview strip, then the
+                               schedule and pending-task cards under their real titles. */
+                            <>
+                                <div className="dash-card">
+                                    <div className="section-label-sm">{t('common.overview')}</div>
+                                    <SkeletonStatStrip count={5} />
+                                </div>
+                                <div className="content-grid-2-1" aria-hidden="true">
+                                    <div className="card">
+                                        <div className="card-header"><h3 className="card-title">{t('teacher.dashboard.todaySchedule')}</h3></div>
+                                        <div className="card-content"><SkeletonList items={4} flush quiet /></div>
+                                    </div>
+                                    <div className="card">
+                                        <div className="card-header"><h3 className="card-title">{t('teacher.dashboard.pendingTasks')}</h3></div>
+                                        <div className="card-content"><SkeletonList items={4} avatar={false} flush quiet /></div>
+                                    </div>
+                                </div>
+                            </>
                         ) : (
                             <>
                                 {statCards.length > 0 && (

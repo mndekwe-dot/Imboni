@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Sidebar } from '../../components/layout/Sidebar'
 import { DashboardHeader } from '../../components/layout/DashboardHeader'
 import { DashboardContent } from '../../components/layout/DashboardContent'
-import { ClassMaterials } from '../../components/materials/MaterialList'
+import { ClassMaterials, ClassMaterialsSkeleton } from '../../components/materials/MaterialList'
 import { useNotifications } from '../../hooks/useNotifications'
 import { useSessionUser } from '../../hooks/useSessionUser'
 import { useToast } from '../../context/ToastContext'
@@ -14,7 +14,6 @@ import { studentNavItems, studentSecondaryItems } from './studentNav'
 import '../../styles/layout.css'
 import '../../styles/components.css'
 import '../../styles/student.css'
-import { SkeletonList } from '../../components/ui/Skeleton'
 
 /** Notes, slides and videos the class's teachers have shared this term. */
 export function StudentMaterials() {
@@ -53,7 +52,7 @@ export function StudentMaterials() {
                     />
                     <DashboardContent>
                         {loading ? (
-                            <SkeletonList items={3} />
+                            <ClassMaterialsSkeleton />
                         ) : error ? (
                             <p className="form-error">{error}</p>
                         ) : (

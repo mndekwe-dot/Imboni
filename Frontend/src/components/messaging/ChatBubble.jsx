@@ -1,3 +1,4 @@
+import { SkeletonLine } from '../ui/Skeleton'
 import { useTranslation } from 'react-i18next'
 /**
  * ChatBubble — one message in the thread body.
@@ -64,6 +65,30 @@ export function ChatBubble({
                     </div>
                 </div>
             </div>
+        </>
+    )
+}
+
+/**
+ * A thread while it loads: real `.msg-row`s alternating received and sent,
+ * each bubble holding a line or two of bars and a time.
+ */
+export function ThreadSkeleton({ count = 4, label }) {
+    return (
+        <>
+            <span className="sr-only" role="status" aria-live="polite">{label}</span>
+            {Array.from({ length: count }, (_, i) => {
+                const received = i % 2 === 0
+                return (
+                    <div key={i} className={`msg-row ${received ? 'received' : 'sent'}`} aria-hidden="true">
+                        {received && <div className="msg-avatar"><span className="skel skel-fill" /></div>}
+                        <div className="msg-bubble">
+                            <p className="msg-text"><SkeletonLine width={`${8 + (i % 3) * 4}rem`} /></p>
+                            <div className="msg-meta"><span className="msg-time"><SkeletonLine width="2rem" /></span></div>
+                        </div>
+                    </div>
+                )
+            })}
         </>
     )
 }

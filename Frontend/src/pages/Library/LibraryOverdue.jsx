@@ -12,7 +12,7 @@ import { useToast } from '../../context/ToastContext'
 import { errorMessage } from '../../utils/errors'
 import { formatDate } from '../../utils/date'
 import { LibraryShell } from './LibraryShell'
-import { SkeletonList } from '../../components/ui/Skeleton'
+import { SkeletonFigureStrip, SkeletonTable } from '../../components/ui/Skeleton'
 
 /**
  * Chasing what is late.
@@ -69,10 +69,10 @@ export function LibraryOverdue() {
                 onChange={setKlass} disabled={loading} />
 
             <div className="portal-stat-grid mb-1-5">
-                <StatCard icon="event_busy" value={loading ? '-' : loans.length}
+                <StatCard loading={loading} icon="event_busy" value={loading ? '-' : loans.length}
                     label={t('library.overdue.booksOut')}
                     colorClass={loans.length ? 'warning' : ''} />
-                <StatCard icon="people" value={loading ? '-' : borrowers}
+                <StatCard loading={loading} icon="people" value={loading ? '-' : borrowers}
                     label={t('library.overdue.borrowers')} colorClass="info" />
             </div>
 
@@ -142,7 +142,10 @@ function BorrowerModal({ id, onClose }) {
     return (
         <Modal onClose={onClose} title={data?.borrower?.name || t('library.fields.borrower')}
             size="lg">
-            {!data ? <SkeletonList items={3} /> : (
+            {!data ? <>
+                <SkeletonFigureStrip count={4} />
+                <SkeletonTable rows={4} cols={4} />
+            </> : (
                 <>
                     <div className="figure-strip">
                         <div>

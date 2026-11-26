@@ -16,7 +16,7 @@ import '../../styles/support.css'
 import { useToast } from '../../context/ToastContext'
 import { errorMessage } from '../../utils/errors'
 import { asButton } from '../../utils/a11y'
-import { SkeletonCards } from '../../components/ui/Skeleton'
+import { SkeletonLine } from '../../components/ui/Skeleton'
 
 const STATUS_LABEL = { open: 'Open', in_progress: 'In progress', resolved: 'Resolved', closed: 'Closed' }
 
@@ -162,7 +162,20 @@ export function AdminSupport() {
                         {/* My tickets */}
                         <h3 className="support-h3">{t('admin.copy.yourTickets')}</h3>
                         {loading ? (
-                            <SkeletonCards count={2} lines={2} />
+                            /* The ticket cards' own shape: subject over priority and date, status pill. */
+                            <div className="support-stack" aria-hidden="true">
+                                {[0, 1].map(i => (
+                                    <div key={i} className="card support-ticket">
+                                        <div className="card-content">
+                                            <div>
+                                                <p className="support-ticket-title"><SkeletonLine width={`${10 + i * 3}rem`} /></p>
+                                                <p className="support-ticket-meta"><SkeletonLine width="9rem" /></p>
+                                            </div>
+                                            <SkeletonLine width="4rem" />
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
                         ) : tickets.length === 0 ? (
                             <p className="support-muted">You haven&apos;t raised any tickets yet.</p>
                         ) : (

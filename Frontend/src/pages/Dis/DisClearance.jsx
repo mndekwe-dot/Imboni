@@ -9,7 +9,7 @@ import { ClassPicker } from '../../components/ui/ClassPicker'
 import { DataTable } from '../../components/ui/DataTable'
 import { Modal } from '../../components/ui/Modal'
 import { SearchBar } from '../../components/ui/SearchBar'
-import { SkeletonList } from '../../components/ui/Skeleton'
+import { SkeletonLine } from '../../components/ui/Skeleton'
 import { useNotifications } from '../../hooks/useNotifications'
 import { useSessionUser } from '../../hooks/useSessionUser'
 import { useSchoolSettings } from '../../hooks/useSchoolSetting'
@@ -198,7 +198,13 @@ function ClearanceDetail({ row, money, onClose }) {
             {section('local_library', t('dis.clearance.library'), d.library.cleared, (
                 d.library.cleared ? t('dis.clearance.nothingOwed') : (
                     <>
-                        {!detail && d.library.books_out > 0 && <SkeletonList items={Math.min(d.library.books_out, 3)} avatar={false} flush />}
+                        {!detail && d.library.books_out > 0 && (
+                            <ul className="clr-list" aria-hidden="true">
+                                {Array.from({ length: Math.min(d.library.books_out, 3) }, (_, i) => (
+                                    <li key={i}><SkeletonLine width={`${10 + (i % 2) * 4}rem`} /></li>
+                                ))}
+                            </ul>
+                        )}
                         {detail?.library.books?.length > 0 && (
                             <ul className="clr-list">
                                 {detail.library.books.map(b => (

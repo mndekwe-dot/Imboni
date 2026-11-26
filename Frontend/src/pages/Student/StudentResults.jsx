@@ -15,7 +15,7 @@ import '../../styles/components.css'
 import '../../styles/student.css'
 import { useToast } from '../../context/ToastContext'
 import { partialLoad } from '../../utils/errors'
-import { SkeletonCards } from '../../components/ui/Skeleton'
+import { SkeletonFramedTable, SkeletonLine } from '../../components/ui/Skeleton'
 
 // DRF paginates by default (PageNumberPagination, PAGE_SIZE 20), so list
 // endpoints answer with { count, next, previous, results } rather than a bare
@@ -42,6 +42,49 @@ function gradeBadgeStyle(grade) {
 
 function scoreToWidth(score) {
     return `${Math.min(Math.max(score || 0, 0), 100)}%`
+}
+
+/* Results while they load: the term tabs, the summary tiles and the subject
+   grade cards, each the real markup with bars where the figures go. */
+function ResultsSkeleton({ label }) {
+    const { t } = useTranslation()
+    return (
+        <>
+            <span className="sr-only" role="status" aria-live="polite">{label}</span>
+            <div className="toolbar-card w-fit" aria-hidden="true">
+                {[0, 1].map(i => <span key={i} className="term-tab"><SkeletonLine width="4rem" /></span>)}
+            </div>
+            <div className="results-summary-grid" aria-hidden="true">
+                {[0, 1, 2, 3].map(i => (
+                    <div key={i} className="result-summary-card">
+                        <div className="result-summary-value"><SkeletonLine width="3rem" /></div>
+                        <div className="result-summary-label"><SkeletonLine width="5rem" /></div>
+                    </div>
+                ))}
+            </div>
+            <div className="subject-grades-grid" aria-hidden="true">
+                {[0, 1, 2, 3, 4, 5].map(i => (
+                    <div key={i} className="subject-grade-card">
+                        <div className="subject-grade-top">
+                            <span className="subject-name-label"><SkeletonLine width={`${5 + (i % 3) * 2}rem`} /></span>
+                            <span className="grade-badge"><SkeletonLine width="1.25rem" /></span>
+                        </div>
+                        <div className="grade-bar-wrap"><div className="grade-bar" style={{ width: '0%' }}></div></div>
+                        <div className="grade-meta"><span><SkeletonLine width="2.5rem" /></span></div>
+                    </div>
+                ))}
+            </div>
+            <div className="card" aria-hidden="true">
+                <div className="card-header"><h3 className="card-title">{t('student.results.breakdown')}</h3></div>
+                <div className="card-content">
+                    <SkeletonFramedTable quiet wrapClassName="table-responsive" rows={4} headers={[
+                        t('common.subject'), t('student.results.assessment'), t('student.results.max'),
+                        t('common.score'), '%', t('common.grade'), t('common.date'),
+                    ]} />
+                </div>
+            </div>
+        </>
+    )
 }
 
 function ResultSummaryCard({ value, label, color }) {
@@ -181,7 +224,7 @@ export function StudentResults() {
                     <DashboardContent>
 
                         {loading ? (
-                            <SkeletonCards count={2} lines={5} label={t('student.results.loading')} />
+                            <ResultsSkeleton label={t('student.results.loading')} />
                         ) : terms.length === 0 ? (
                             <p className="u-pad u-muted">{t('student.results.empty')}</p>
                         ) : (

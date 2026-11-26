@@ -18,7 +18,7 @@ import { BudgetPanel } from './FinanceBudget'
 import { badge } from '../../utils/tone'
 import { useToast } from '../../context/ToastContext'
 import { errorMessage } from '../../utils/errors'
-import { SkeletonList } from '../../components/ui/Skeleton'
+import { SkeletonRowList } from '../../components/ui/Skeleton'
 
 const FILTERS = ['all', 'pending', 'approved', 'paid', 'rejected']
 const METHODS = ['cash', 'momo', 'bank', 'cheque', 'other']
@@ -120,9 +120,9 @@ export function ExpensesPanel() {
             )}
 
             <div className="portal-stat-grid mb-1-5">
-                <StatCard icon="shopping_bag" value={loading ? '-' : <Money value={total} />}
+                <StatCard loading={loading} icon="shopping_bag" value={loading ? '-' : <Money value={total} />}
                     label={t('finance.expenses.inView')} />
-                <StatCard icon="pending_actions" value={loading ? '-' : pending}
+                <StatCard loading={loading} icon="pending_actions" value={loading ? '-' : pending}
                     label={t('finance.expenses.awaitingApproval')}
                     colorClass={pending ? 'warning' : ''} />
             </div>
@@ -151,7 +151,7 @@ export function ExpensesPanel() {
                 count={loading ? null : t('finance.expenseCount', { count: rows.length })}
             >
                 {loading ? (
-                    <SkeletonList items={3} />
+                    <SkeletonRowList items={3} />
                 ) : rows.length === 0 ? (
                     <EmptyState
                         icon="shopping_bag"

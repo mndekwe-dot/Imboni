@@ -1,4 +1,4 @@
-import { SkeletonCards } from '../../components/ui/Skeleton'
+import { SkeletonLine } from '../../components/ui/Skeleton'
 import { useState, useEffect, useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Sidebar } from '../../components/layout/Sidebar'
@@ -257,6 +257,59 @@ function BoardingRow({ record, dormSectionMap, onEdit, onDelete }) {
 
 // ── Main Page ─────────────────────────────────────────────────────────────────
 
+
+/* The Records tab while it loads, from its own parts: the occupancy card under
+   its real title with dormitory tiles (name, count, bar, beds free) as bars,
+   the filter bar with its real controls, and the students table under its real
+   title and columns. Replaced whole, so nothing on screen is pushed. */
+function BoardingRecordsSkeleton() {
+    const { t } = useTranslation()
+    return (
+        <>
+            <div className="card mb-1-5" aria-hidden="true">
+                <div className="card-header">
+                    <h2 className="card-title">
+                        <span className="material-symbols-rounded dis-inline-icon">hotel</span>
+                        {t('dis.boarding.occupancy')}
+                    </h2>
+                    <span className="dis-occ-note"><SkeletonLine width="9rem" /></span>
+                </div>
+                <div className="card-content">
+                    <div className="dis-occ-grid">
+                        {Array.from({ length: 4 }, (_, i) => (
+                            <div key={i} className="dis-occ-card">
+                                <div className="dis-occ-row">
+                                    <div><span className="dis-occ-name"><SkeletonLine width="5rem" /></span></div>
+                                    <span className="dis-occ-count"><SkeletonLine width="2.5rem" /></span>
+                                </div>
+                                <div className="progress dis-occ-bar"><div className="progress-bar" style={{ width: '0%' }} /></div>
+                                <div className="dis-occ-free"><SkeletonLine width="4.5rem" /></div>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            </div>
+            <div className="card mb-1-5" aria-hidden="true">
+                <div className="card-content dis-filter-bar">
+                    <select className="form-input dis-filter-select" disabled tabIndex={-1}>
+                        <option>{t('common.allDormitories')}</option>
+                    </select>
+                    <span className="btn btn-primary">
+                        <span className="material-symbols-rounded">add</span> {t('dis.boarding.assign')}
+                    </span>
+                </div>
+            </div>
+            <DataTable loading loadingLabel={t('dis.boarding.loading')} skeletonAvatar data={[]}
+                title={t('dis.boarding.students')} renderRow={() => null}
+                columns={[
+                    t('common.student'), t('common.class'), t('common.admissionNo'),
+                    t('common.dormitory'), t('dis.boarding.roomBed'), t('common.type'),
+                    t('dis.boarding.checkIn'), t('common.actions'),
+                ]} />
+        </>
+    )
+}
+
 export function DisBoarding() {
     const toast = useToast()
     const { t } = useTranslation()
@@ -355,7 +408,7 @@ export function DisBoarding() {
 
                         <div className="portal-stat-grid">
                             {stats.map((s, i) => (
-                                <StatCard key={i} icon={s.icon} value={loading ? '-' : s.value} label={s.label} colorClass={s.iconClass} />
+                                <StatCard loading={loading} key={i} icon={s.icon} value={loading ? '-' : s.value} label={s.label} colorClass={s.iconClass} />
                             ))}
                         </div>
 
@@ -389,7 +442,7 @@ export function DisBoarding() {
                         {/* One skeleton for the whole tab until its data is in. The
                             occupancy card used to arrive ABOVE a filter bar and
                             table already on screen, shoving both ~200px down. */}
-                        {tab === 'records' && loading && <SkeletonCards count={2} lines={4} label={t('dis.boarding.loading')} />}
+                        {tab === 'records' && loading && <BoardingRecordsSkeleton />}
 
                         {tab === 'records' && !loading && <>
 

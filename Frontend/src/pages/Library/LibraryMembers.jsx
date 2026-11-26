@@ -11,7 +11,7 @@ import { getMember, getMembers } from '../../api/library'
 import { formatAmount } from '../Finance/FinanceShell'
 import { LibraryShell } from './LibraryShell'
 import { asRow } from '../../utils/a11y'
-import { SkeletonList, SkeletonTitle } from '../../components/ui/Skeleton'
+import { SkeletonDetailGrid, SkeletonTable, SkeletonTitle } from '../../components/ui/Skeleton'
 
 /**
  * Who may borrow, and what they have.
@@ -57,10 +57,10 @@ export function LibraryMembers() {
 
             {/* A list, not a card grid: the desk scans down names and counts,
                 and four columns of cards wrapped long names and IDs mid-word. */}
-            {loading ? (
-                <SkeletonList items={3} />
-            ) : (
+            {/* The real table, loading in its own frame with its real headers. */}
+            {(
                 <DataTable
+                    loading={loading}
                     icon="people"
                     title={t('library.members.title')}
                     headerRight={<span className="text-xs-muted">{t('library.memberCount', { count: visible.length })}</span>}
@@ -127,7 +127,7 @@ function MemberDetail({ id, onClose }) {
             onClose={onClose}
             footer={<button className="btn btn-primary" onClick={onClose}>{t('common.close')}</button>}
         >
-            {!data ? <SkeletonList items={3} /> : (
+            {!data ? <><SkeletonDetailGrid items={4} className="lib-detail-grid" /><SkeletonTable rows={3} cols={4} /></> : (
                 <>
                     {/* Why they cannot borrow, in the words the server used —
                         "at their limit" and "has an overdue book" need

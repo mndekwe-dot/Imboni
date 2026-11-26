@@ -16,7 +16,7 @@ const toList = d => Array.isArray(d) ? d : (d?.results ?? [])
 import '../../styles/layout.css'
 import '../../styles/components.css'
 import '../../styles/parent.css'
-import { SkeletonCards, SkeletonList } from '../../components/ui/Skeleton'
+import { SkeletonLine } from '../../components/ui/Skeleton'
 
 function initials(name = '') {
     return name.split(' ').filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('')
@@ -36,6 +36,34 @@ function BehaviourStat({ cardClass, value, label, trend, trendClass, icon, iconC
                 </div>
             </div>
         </div>
+    )
+}
+
+/* Reports while they load: the real `.behavior-card` -- title over reporter,
+   badge, description, the Date field -- with bars for the data. */
+function BehaviourCardsSkeleton({ count = 3 }) {
+    const { t } = useTranslation()
+    return (
+        <>
+            <span className="sr-only" role="status" aria-live="polite">{t('common.loading')}</span>
+            <div className="behavior-grid" aria-hidden="true">
+                {Array.from({ length: count }, (_, i) => (
+                    <div key={i} className="behavior-card">
+                        <div className="behavior-header">
+                            <div><h4><SkeletonLine width={`${8 + (i % 3) * 2}rem`} /></h4><p><SkeletonLine width="6rem" /></p></div>
+                            <span className="behavior-badge"><SkeletonLine width="4rem" /></span>
+                        </div>
+                        <p className="behavior-description"><SkeletonLine width="100%" /><br /><SkeletonLine width="60%" /></p>
+                        <div className="behavior-meta">
+                            <div className="behavior-meta-item">
+                                <span className="behavior-meta-label">{t('common.date')}</span>
+                                <span className="behavior-meta-value"><SkeletonLine width="6rem" /></span>
+                            </div>
+                        </div>
+                    </div>
+                ))}
+            </div>
+        </>
     )
 }
 
@@ -148,7 +176,19 @@ export function ParentBehaviour() {
 
                     <DashboardContent>
                         {loading ? (
-                            <SkeletonList items={3} />
+                            /* The conduct hero with bars for the child, then the reports. */
+                            <>
+                                <div className="conduct-hero" aria-hidden="true">
+                                    <div className="conduct-hero-left">
+                                        <div className="conduct-hero-avatar"><span className="skel skel-fill" /></div>
+                                        <div>
+                                            <p className="conduct-hero-name"><SkeletonLine width="10rem" /></p>
+                                            <p className="conduct-hero-sub"><SkeletonLine width="7rem" /></p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <BehaviourCardsSkeleton />
+                            </>
                         ) : !child ? (
                             <p className="u-pad u-muted">{t('parent.noChildren')}</p>
                         ) : (
@@ -199,7 +239,7 @@ export function ParentBehaviour() {
                                             </button>
                                         </div>
                                         {loadingData ? (
-                                            <SkeletonCards count={3} lines={3} />
+                                            <BehaviourCardsSkeleton />
                                         ) : visible.length === 0 ? (
                                             <p className="u-muted u-mt">{t('parent.copy.noReportsFound')}</p>
                                         ) : (

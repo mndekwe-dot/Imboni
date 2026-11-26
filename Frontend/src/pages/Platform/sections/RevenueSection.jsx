@@ -5,7 +5,7 @@ import { StatCard } from '../../../components/layout/StatCard'
 import { getPayments, createPayment, deletePayment, getPlatformSchools } from '../../../api/platform'
 import { useToast } from '../../../context/ToastContext'
 import { errorMessage } from '../../../utils/errors'
-import { SkeletonList } from '../../../components/ui/Skeleton'
+import { SkeletonRows } from '../../../components/ui/Skeleton'
 
 const money = (v, c) => `${c || 'USD'} ${Number(v || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}`
 const usd = (v) => `$${Number(v || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
@@ -115,9 +115,7 @@ export function RevenueSection() {
                         </Modal>
                     )}
 
-                    {loading ? (
-                        <SkeletonList items={3} />
-                    ) : payments.length === 0 ? (
+                    {!loading && payments.length === 0 ? (
                         <p className="platform-muted">{r('empty')}</p>
                     ) : (
                         <div className="data-table-wrap">
@@ -129,7 +127,7 @@ export function RevenueSection() {
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    {payments.map(p => (
+                                    {loading ? <SkeletonRows rows={5} cols={6} /> : payments.map(p => (
                                         <tr key={p.id}>
                                             <td>{(p.received_at || '').slice(0, 10)}</td>
                                             <td className="platform-strong">{p.school_name || '-'}</td>

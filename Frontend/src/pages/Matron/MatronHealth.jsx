@@ -22,7 +22,7 @@ import { useMatronDormitory } from '../../hooks/useMatronDormitory'
 import { downloadCsv } from '../../utils/exportTable'
 import { formatDate } from '../../utils/date'
 import { StatCard } from '../../components/layout/StatCard'
-import { SkeletonList } from '../../components/ui/Skeleton'
+import { SkeletonLine } from '../../components/ui/Skeleton'
 
 
 const conditionKeys = {
@@ -231,7 +231,22 @@ function MedicationChecklist({ students, checklist, setChecklist }) {
                 )}
 
                 {!checklist ? (
-                    <SkeletonList items={3} flush label={t('matron.health.loadingChecklist')} />
+                    <>
+                        {/* The checklist's own rows: time, student over medicine, button. */}
+                        <span className="sr-only" role="status" aria-live="polite">{t('matron.health.loadingChecklist')}</span>
+                        <div className="med-list" aria-hidden="true">
+                            {[0, 1, 2].map(i => (
+                                <div key={i} className="med-item">
+                                    <span className="med-time"><SkeletonLine width="2.5rem" /></span>
+                                    <div className="med-info">
+                                        <div className="u-strong u-sm"><SkeletonLine width={`${7 + (i % 2) * 2}rem`} /></div>
+                                        <div className="med-sub"><SkeletonLine width="10rem" /></div>
+                                    </div>
+                                    <span className="btn btn-primary btn-sm"><SkeletonLine width="2.5rem" /></span>
+                                </div>
+                            ))}
+                        </div>
+                    </>
                 ) : items.length === 0 ? (
                     <p className="u-muted">{t('matron.health.noMedications')}</p>
                 ) : (

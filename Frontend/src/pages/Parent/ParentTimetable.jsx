@@ -15,7 +15,7 @@ import '../../styles/components.css'
 import '../../styles/parent.css'
 import { useToast } from '../../context/ToastContext'
 import { errorMessage } from '../../utils/errors'
-import { SkeletonList } from '../../components/ui/Skeleton'
+import { SkeletonLine } from '../../components/ui/Skeleton'
 
 /** Each linked child's class week, read from the timetable the DOS built. */
 export function ParentTimetable() {
@@ -74,7 +74,17 @@ export function ParentTimetable() {
                     />
                     <DashboardContent>
                         {loading ? (
-                            <SkeletonList items={3} />
+                            /* The child's card with a bar for the name, and the
+                               timetable already in its loading shape. */
+                            <div className="card">
+                                <div className="card-header">
+                                    <h2 className="card-title"><SkeletonLine width="12rem" /></h2>
+                                </div>
+                                <div className="card-content">
+                                    <Timetable loading type="teacher" teacherSlots={[]} freeLabel=""
+                                        currentMonday={currentMonday} onWeekChange={setCurrentMonday} />
+                                </div>
+                            </div>
                         ) : children.length === 0 ? (
                             <p className="u-pad u-muted">{t('parent.noChildren')}</p>
                         ) : (
@@ -102,10 +112,9 @@ export function ParentTimetable() {
                                     )}
                                 </div>
                                 <div className="card-content">
-                                    {slots === null ? (
-                                        <SkeletonList items={3} />
-                                    ) : (
+                                    {(
                                         <Timetable
+                                            loading={slots === null}
                                             type="teacher"
                                             teacherSlots={slots}
                                             freeLabel=""

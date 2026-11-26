@@ -18,7 +18,6 @@ import {
     getDebtors, getPayments, getStudentFinance, recordPayment, reversePayment,
 } from '../../api/finance'
 import { FinanceShell, Money, formatAmount, categoryName } from './FinanceShell'
-import { SkeletonList } from '../../components/ui/Skeleton'
 
 const METHODS = ['cash', 'momo', 'bank', 'cheque', 'waiver', 'other']
 
@@ -104,6 +103,7 @@ export function FinancePayments() {
             </div>
 
             <DataTable
+                loading={loading}
                 title={t('finance.payments.receiptBook')}
                 data={payments}
                 columns={[t('finance.fields.receipt'), t('common.student'),
@@ -143,7 +143,6 @@ export function FinancePayments() {
                     </tr>
                 )}
             />
-            {loading && <SkeletonList items={3} />}
         </FinanceShell>
     )
 }

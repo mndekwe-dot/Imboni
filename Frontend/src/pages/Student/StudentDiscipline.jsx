@@ -176,13 +176,13 @@ export function StudentDiscipline() {
     const warningCount  = reports.filter(r => r.report_type === 'warning').length
 
     const conductStats = [
-        { iconClass: 'teal',  icon: 'verified',   value: loading ? '-' : conductGrade,    valueColor: 'var(--student)',     label: 'Conduct Grade'   },
+        { loading, iconClass: 'teal',  icon: 'verified',   value: loading ? '-' : conductGrade,    valueColor: 'var(--student)',     label: 'Conduct Grade'   },
         /* Counts of reports, not points: behaviour reports carry no points, so
            the "+1 / -0 Points" these tiles showed were a sign glued to a count,
            and the table's Points column printed "+", "-" or "W" per row. */
-        { iconClass: 'green', icon: 'thumb_up',   value: loading ? '-' : positiveCount, valueColor: 'var(--success)',  label: 'Positive Records' },
-        { iconClass: 'red',   icon: 'thumb_down', value: loading ? '-' : negativeCount, valueColor: 'var(--destructive)', label: 'Negative Records' },
-        { iconClass: 'blue',  icon: 'shield',     value: loading ? '-' : conductLabel,    valueColor: 'var(--primary)',     label: 'Current Standing'},
+        { loading, iconClass: 'green', icon: 'thumb_up',   value: loading ? '-' : positiveCount, valueColor: 'var(--success)',  label: 'Positive Records' },
+        { loading, iconClass: 'red',   icon: 'thumb_down', value: loading ? '-' : negativeCount, valueColor: 'var(--destructive)', label: 'Negative Records' },
+        { loading, iconClass: 'blue',  icon: 'shield',     value: loading ? '-' : conductLabel,    valueColor: 'var(--primary)',     label: 'Current Standing'},
     ]
 
     const filteredReports = reports.filter(r => typeMatch(r, typeFilter))
@@ -210,7 +210,7 @@ export function StudentDiscipline() {
                         {/* Conduct stat cards */}
                         <div className="portal-stat-grid mb-1-5">
                             {conductStats.map((stat, i) => (
-                                <StatCard key={i} icon={stat.icon} value={stat.value}
+                                <StatCard key={i} loading={stat.loading} icon={stat.icon} value={stat.value}
                                           label={stat.label} colorClass={TONE[stat.iconClass] ?? ''} />
                             ))}
                         </div>

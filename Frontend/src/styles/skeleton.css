@@ -111,3 +111,16 @@
 
 /* A heading placeholder: sits on the heading's baseline, about a name's width. */
 .skel-heading { display: inline-block; width: 11rem; max-width: 60%; height: 1.1em; vertical-align: middle; }
+
+/* ── Real-shape skeletons (see the end of Skeleton.jsx) ─────────────────── */
+
+/* One line of text: the height comes from the &nbsp; inside it, so it is the
+   real line's height wherever it is placed. */
+.skel-inline { display: inline-block; max-width: 100%; vertical-align: middle; border-radius: var(--radius-sm); }
+
+/* A grid card placeholder: lines stacked like the card's text. */
+.skel-grid-item { display: flex; flex-direction: column; gap: 0.35rem; }
+.skel-media { height: 7rem; border-radius: var(--radius-sm); margin-bottom: 0.25rem; }
+
+/* An input-sized block: takes .form-input's own height and border. */
+.skel-input { pointer-events: none; background: var(--muted); }

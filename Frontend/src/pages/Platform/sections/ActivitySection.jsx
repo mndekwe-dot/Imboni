@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { getAuditLog } from '../../../api/platform'
 import { useToast } from '../../../context/ToastContext'
 import { errorMessage } from '../../../utils/errors'
-import { SkeletonList } from '../../../components/ui/Skeleton'
+import { SkeletonRows } from '../../../components/ui/Skeleton'
 
 // The verbs worth filtering by, in the order an operator would look for them.
 const FILTERS = ['', 'school', 'application', 'contract', 'payment', 'ticket', 'operator']
@@ -66,9 +66,7 @@ export function ActivitySection() {
                     ))}
                 </div>
 
-                {loading ? (
-                    <SkeletonList items={3} />
-                ) : entries.length === 0 ? (
+                {!loading && entries.length === 0 ? (
                     <p className="platform-muted">{t('platform.activity.empty')}</p>
                 ) : (
                     <div className="data-table-wrap">
@@ -81,7 +79,7 @@ export function ActivitySection() {
                                 </tr>
                             </thead>
                             <tbody>
-                                {entries.map(entry => (
+                                {loading ? <SkeletonRows rows={5} cols={5} /> : entries.map(entry => (
                                     <tr key={entry.id}>
                                         <td>{new Date(entry.created_at).toLocaleString()}</td>
                                         <td>

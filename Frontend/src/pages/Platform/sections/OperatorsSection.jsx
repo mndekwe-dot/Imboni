@@ -8,7 +8,7 @@ import {
 } from '../../../api/platform'
 import { useToast } from '../../../context/ToastContext'
 import { errorMessage } from '../../../utils/errors'
-import { SkeletonList } from '../../../components/ui/Skeleton'
+import { SkeletonRows } from '../../../components/ui/Skeleton'
 
 // What each role may do, in the operator's own words (see the `blurb` strings).
 // Shown next to the picker because "commercial" means nothing until you say
@@ -223,9 +223,7 @@ export function OperatorsSection() {
                             </Modal>
                         )}
 
-                        {loading ? (
-                            <SkeletonList items={3} />
-                        ) : (
+                        {(
                             <div className="data-table-wrap">
                                 <table className="data-table">
                                     <thead>
@@ -235,7 +233,7 @@ export function OperatorsSection() {
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        {operators.map(op => (
+                                        {loading ? <SkeletonRows rows={4} cols={5} /> : operators.map(op => (
                                             <tr key={op.id}>
                                                 <td>
                                                     <span className="platform-strong">{op.email}</span>

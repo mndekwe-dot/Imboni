@@ -1,3 +1,4 @@
+import { SkeletonLine } from '../ui/Skeleton'
 import { asButton } from '../../utils/a11y'
 /**
  * ConversationItem — one row in the conversation list panel.
@@ -60,5 +61,29 @@ export function ConversationItem({
                 </div>
             </div>
         </div>
+    )
+}
+
+/**
+ * The conversation list while it loads: the real `.conv-item` -- avatar, name
+ * and time over the preview -- with bars for the words.
+ */
+export function ConversationListSkeleton({ count = 5, label }) {
+    return (
+        <>
+            <span className="sr-only" role="status" aria-live="polite">{label}</span>
+            {Array.from({ length: count }, (_, i) => (
+                <div key={i} className="conv-item" aria-hidden="true">
+                    <div className="conv-avatar"><span className="skel skel-fill" /></div>
+                    <div className="conv-body">
+                        <div className="conv-top">
+                            <span className="conv-name"><SkeletonLine width={`${6 + (i % 3) * 2}rem`} /></span>
+                            <span className="conv-time"><SkeletonLine width="2.5rem" /></span>
+                        </div>
+                        <div className="conv-bottom"><span className="conv-preview"><SkeletonLine width="80%" /></span></div>
+                    </div>
+                </div>
+            ))}
+        </>
     )
 }

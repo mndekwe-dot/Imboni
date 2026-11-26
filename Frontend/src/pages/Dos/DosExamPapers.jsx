@@ -16,7 +16,7 @@ import { dosNavItems, dosSecondaryItems } from './dosNav'
 import '../../styles/layout.css'
 import '../../styles/components.css'
 import '../../styles/dos.css'
-import { SkeletonList } from '../../components/ui/Skeleton'
+import { SkeletonRows } from '../../components/ui/Skeleton'
 
 const TABS = ['submitted', 'approved', 'rejected', 'draft', 'all']
 
@@ -109,11 +109,9 @@ export function DosExamPapers() {
                             onChange={setTab}
                         />
 
-                        {loading ? (
-                            <SkeletonList items={3} />
-                        ) : error ? (
+                        {!loading && error ? (
                             <p className="form-error">{error}</p>
-                        ) : papers.length === 0 ? (
+                        ) : !loading && papers.length === 0 ? (
                             <EmptyState icon="fact_check"
                                 title={t('dos.examPapers.emptyTitle')}
                                 description={t('dos.examPapers.emptyMessage')} />
@@ -131,7 +129,7 @@ export function DosExamPapers() {
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        {papers.map(paper => (
+                                        {loading ? <SkeletonRows rows={5} cols={6} /> : papers.map(paper => (
                                             <tr key={paper.id}>
                                                 <td>
                                                     <div className="u-strong">{paper.title}</div>

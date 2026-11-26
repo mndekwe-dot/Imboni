@@ -27,7 +27,7 @@ import { SubmissionReviewModal } from '../../components/assignments/SubmissionRe
 import { AssignmentStatsModal } from '../../components/assignments/AssignmentStatsModal'
 import { useToast } from '../../context/ToastContext'
 import { errorMessage } from '../../utils/errors'
-import { SkeletonTable } from '../../components/ui/Skeleton'
+import { SkeletonLine, SkeletonRows } from '../../components/ui/Skeleton'
 // ── Constants ─────────────────────────────────────────────────────────────────
 
 const STATUS_TABS = [
@@ -140,9 +140,7 @@ function GradeModal({ assignment, onClose }) {
                     </button>
                 </div>
             }>
-            {loading ? (
-                <SkeletonTable rows={5} cols={3} label={t('teacher.assignments.loadingRoster')} />
-            ) : !sheet?.students?.length ? (
+            {!loading && !sheet?.students?.length ? (
                 <p className="u-muted">{t('teacher.assignments.noStudentsIn', { class: assignment.class_name })}</p>
             ) : (
                 <div className="table-responsive">
@@ -155,7 +153,7 @@ function GradeModal({ assignment, onClose }) {
                             </tr>
                         </thead>
                         <tbody>
-                            {sheet.students.map(s => (
+                            {loading ? <SkeletonRows rows={5} cols={3} avatarFirst /> : sheet.students.map(s => (
                                 <tr key={s.student_id}>
                                     <td>
                                         <div className="cell-name">{s.full_name}</div>
@@ -208,9 +206,7 @@ function SubmissionsModal({ assignment, onClose, onReview }) {
     return (
         <Modal title={t('teacher.assignments.submissionsTitle', { title: assignment.title })} icon="fact_check" onClose={onClose} size="wide"
             footer={<div className="modal-footer-row"><button className="btn btn-outline" onClick={onClose}>{t('common.close')}</button></div>}>
-            {loading ? (
-                <SkeletonTable rows={4} cols={4} label={t('teacher.assignments.loadingSubmissions')} />
-            ) : subs.length === 0 ? (
+            {!loading && subs.length === 0 ? (
                 <p className="u-muted">{t('teacher.assignments.noSubmissions')}</p>
             ) : (
                 <div className="table-responsive">
@@ -226,7 +222,7 @@ function SubmissionsModal({ assignment, onClose, onReview }) {
                             </tr>
                         </thead>
                         <tbody>
-                            {subs.map(s => (
+                            {loading ? <SkeletonRows rows={4} cols={6} /> : subs.map(s => (
                                 <tr key={s.id}>
                                     <td>
                                         <div className="cell-name">{s.student_name}</div>
@@ -274,6 +270,39 @@ function SubmissionsModal({ assignment, onClose, onReview }) {
 }
 
 // ── Assignment Card ───────────────────────────────────────────────────────────
+
+
+/* The assignment list while it loads: the real list frame and the real card
+   (icon tile, title, meta line, chips, actions) with bars for the words, so
+   each placeholder is where and how big its card will be. */
+function AssignmentListSkeleton({ count = 4 }) {
+    const { t } = useTranslation()
+    return (
+        <div className="asgn-list-wrap">
+            <span className="sr-only" role="status" aria-live="polite">{t('teacher.assignments.loadingAssignments')}</span>
+            <div className="asgn-list-header" aria-hidden="true">
+                <span className="asgn-list-count"><SkeletonLine width="7rem" /></span>
+            </div>
+            <div className="asgn-list-body" aria-hidden="true">
+                {Array.from({ length: count }, (_, i) => (
+                    <div key={i} className="asgn-list-item">
+                        <div className="card asgn-card">
+                            <div className="asgn-icon"><span className="skel skel-fill" /></div>
+                            <div className="asgn-body">
+                                <div className="asgn-header"><div className="asgn-title"><SkeletonLine width={`${40 + (i % 3) * 12}%`} /></div></div>
+                                <div className="asgn-meta">
+                                    <span className="asgn-meta-text"><SkeletonLine width="9rem" /></span>
+                                    <span className="asgn-meta-text"><SkeletonLine width="6rem" /></span>
+                                    <span className="asgn-chip"><SkeletonLine width="3.5rem" /></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                ))}
+            </div>
+        </div>
+    )
+}
 
 function AssignmentCard({ a, onEdit, onDelete, onPublish, onDuplicate, onViewSubmissions, onGrade, onClose, onReopen, onStats, onRelease, publishing }) {
     const { t } = useTranslation()
@@ -601,7 +630,7 @@ export function TeacherAssignments() {
                         </div>
 
                         {loading ? (
-                            <SkeletonTable rows={5} cols={5} label={t('teacher.assignments.loadingAssignments')} />
+                            <AssignmentListSkeleton />
                         ) : visible.length > 0 ? (
                             <div className="asgn-list-wrap">
                                 <div className="asgn-list-header">

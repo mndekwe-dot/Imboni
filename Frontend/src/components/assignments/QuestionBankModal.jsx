@@ -9,7 +9,7 @@ import { QUESTION_TYPES } from './quizModel'
 import { useToast } from '../../context/ToastContext'
 import { errorMessage } from '../../utils/errors'
 import { asButton } from '../../utils/a11y'
-import { SkeletonList } from '../ui/Skeleton'
+import { SkeletonRowList } from '../ui/Skeleton'
 
 /**
  * The teacher's saved questions, for reuse across assignments.
@@ -107,7 +107,8 @@ export function QuestionBankModal({ onClose, onImport }) {
                 </select>
             </div>
             {loading ? (
-                <SkeletonList items={3} />
+                <SkeletonRowList items={4} as="div" listClassName="bank-list" itemClassName="bank-item"
+                    iconClassName="" mainClassName="bank-item-body" figure={false} />
             ) : filtered.length === 0 ? (
                 <p className="u-muted">{search || typeF
                     ? t('teacher.assignments.noMatchingQuestions')

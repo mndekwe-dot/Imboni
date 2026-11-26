@@ -18,7 +18,7 @@ import '../../styles/admin.css'
 import '../../styles/tables.css'
 import '../../styles/discipline.css'
 import { ModalOverlay } from '../../components/ui/ModalOverlay'
-import { SkeletonList } from '../../components/ui/Skeleton'
+import { SkeletonRows } from '../../components/ui/Skeleton'
 
 const STATUS_TABS = ['pending', 'approved', 'rejected']
 
@@ -326,9 +326,7 @@ export function AdminApprovals() {
                                 {!loading && <span className="adm-cell-sub">{results.length} record{results.length !== 1 ? 's' : ''}</span>}
                             </div>
                             <div className="card-content u-p-0">
-                                {loading ? (
-                                    <SkeletonList items={5} />
-                                ) : results.length === 0 ? (
+                                {!loading && results.length === 0 ? (
                                     <div className="u-center-text u-muted u-pad-xl">
                                         <span className="material-symbols-rounded u-empty-icon-lg" aria-hidden="true">
                                             {activeTab === 'pending' ? 'pending_actions' : activeTab === 'approved' ? 'check_circle' : 'cancel'}
@@ -354,7 +352,7 @@ export function AdminApprovals() {
                                                 </tr>
                                             </thead>
                                             <tbody>
-                                                {results.map(r => (
+                                                {loading ? <SkeletonRows rows={5} cols={cols.filter(c => c !== '').length + (activeTab === 'pending' ? 1 : 0)} /> : results.map(r => (
                                                     <ResultRow
                                                         key={r.id}
                                                         result={r}

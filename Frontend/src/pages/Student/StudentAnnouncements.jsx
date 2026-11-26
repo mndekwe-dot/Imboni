@@ -15,7 +15,7 @@ import '../../styles/components.css'
 import '../../styles/student.css'
 import { useToast } from '../../context/ToastContext'
 import { partialLoad } from '../../utils/errors'
-import { SkeletonCards } from '../../components/ui/Skeleton'
+import { SkeletonLine } from '../../components/ui/Skeleton'
 
 const CATEGORY_ICON = {
     urgent:   'priority_high',
@@ -30,6 +30,26 @@ const PAGE_SIZE = 10
 const CHIPS = ['All', 'Urgent', 'Academic', 'Events', 'General']
 const CHIP_KEY = {
     All: 'all', Urgent: 'urgent', Academic: 'academic', Events: 'events', General: 'general',
+}
+
+/* The feed while it loads: the real `.sann-item` with bars for its words. */
+function AnnouncementItemSkeleton({ count = 3, label }) {
+    return (
+        <>
+            <span className="sr-only" role="status" aria-live="polite">{label}</span>
+            {Array.from({ length: count }, (_, i) => (
+                <div key={i} className="sann-item" aria-hidden="true">
+                    <div className="sann-icon"><span className="skel skel-fill" /></div>
+                    <div className="sann-body">
+                        <div className="sann-meta"><span className="sann-cat"><SkeletonLine width="3.5rem" /></span><span className="sann-date"><SkeletonLine width="5rem" /></span></div>
+                        <h4 className="sann-title"><SkeletonLine width={`${45 + (i % 3) * 12}%`} /></h4>
+                        <p className="sann-text"><SkeletonLine width="100%" /><br /><SkeletonLine width="65%" /></p>
+                        <p className="sann-author"><SkeletonLine width="7rem" /></p>
+                    </div>
+                </div>
+            ))}
+        </>
+    )
 }
 
 function AnnouncementItem({ ann }) {
@@ -127,7 +147,7 @@ export function StudentAnnouncements() {
                     <DashboardContent>
 
                         <div className="portal-stat-grid mb-5">
-                            {statCards.map((s, i) => <StatCard key={i} {...s} />)}
+                            {statCards.map((s, i) => <StatCard key={i} {...s} loading={loading} />)}
                         </div>
 
                         {/* Filter chips */}
@@ -145,7 +165,7 @@ export function StudentAnnouncements() {
                         </div>
 
                         {loading ? (
-                            <SkeletonCards count={3} lines={3} label={t('student.announcements.loading')} />
+                            <div className="sann-feed"><AnnouncementItemSkeleton label={t('student.announcements.loading')} /></div>
                         ) : visible.length === 0 ? (
                             <p className="u-pad u-muted">
                                 {chip === 'All'

@@ -4,7 +4,7 @@ import { EmptyState } from '../../components/ui/EmptyState'
 import { useToast } from '../../context/ToastContext'
 import { errorMessage } from '../../utils/errors'
 import { getBedLayout } from '../../api/discipline'
-import { SkeletonList } from '../../components/ui/Skeleton'
+import { SkeletonLine } from '../../components/ui/Skeleton'
 
 function initials(name = '') {
     return name.split(' ').filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('')
@@ -55,7 +55,36 @@ export function BedGridTab() {
             .catch(e => { toast.error(errorMessage(e, t('dis.beds.loadFailed'))); setDorms([]) })
     }, [toast, t])
 
-    if (dorms === null) return <SkeletonList items={3} />
+    /* While loading: the real legend, then dormitory cards whose rooms are rows
+       of empty bed tiles -- the floor plan's own shape. */
+    if (dorms === null) return (
+        <>
+            <span className="sr-only" role="status" aria-live="polite">{t('common.loading')}</span>
+            <ul className="u-row u-wrap bed-legend" aria-hidden="true">
+                <li className="bed taken">{t('dis.beds.legendTaken')}</li>
+                <li className="bed free">{t('dis.beds.legendFree')}</li>
+                <li className="bed closed">{t('dis.beds.legendClosed')}</li>
+            </ul>
+            {[0, 1].map(d => (
+                <section key={d} className="card" aria-hidden="true">
+                    <div className="card-header">
+                        <h3 className="card-title"><SkeletonLine width="7rem" /></h3>
+                        <span className="u-muted u-sm"><SkeletonLine width="5rem" /></span>
+                    </div>
+                    <div className="card-content bed-rooms">
+                        {[0, 1].map(r => (
+                            <div key={r} className="bed-room">
+                                <div className="bed-room-head"><strong><SkeletonLine width="4rem" /></strong></div>
+                                <ul className="bed-grid">
+                                    {Array.from({ length: 6 }, (_, b) => <li key={b} className="bed skel" />)}
+                                </ul>
+                            </div>
+                        ))}
+                    </div>
+                </section>
+            ))}
+        </>
+    )
     if (dorms.length === 0) return <EmptyState icon="bed" title={t('dis.beds.loadFailed')} description={t('dis.beds.empty')} />
 
     return (

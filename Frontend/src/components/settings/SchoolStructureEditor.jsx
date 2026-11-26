@@ -5,7 +5,7 @@ import { useToast } from '../../context/ToastContext'
 import { errorMessage } from '../../utils/errors'
 import { StatCard } from '../layout/StatCard'
 import '../../styles/admin.css'
-import { SkeletonCards } from '../../components/ui/Skeleton'
+import { SkeletonLine, SkeletonRowList } from '../../components/ui/Skeleton'
 
 /**
  * The school's year groups and streams — the one editor for all three portals.
@@ -197,7 +197,43 @@ export function SchoolStructureEditor({ showStats = true }) {
 
     useEffect(() => { if (!loading) setDraft(config) }, [loading, config])
 
-    if (loading || draft === null) return <SkeletonCards count={2} lines={4} label={t('common.loading')} />
+    /* Loading draws the editor itself: its stat tiles (real labels), the
+       add-a-section block with its real wording, and section blocks whose names
+       and year rows are bars. */
+    if (loading || draft === null) return (
+        <div>
+            <span className="sr-only" role="status" aria-live="polite">{t('common.loading')}</span>
+            {showStats && (
+                <div className="adm-struct-stats">
+                    {[
+                        ['layers', t('common.sections')],
+                        ['calendar_month', t('common.yearGroups')],
+                        ['groups', t('settings.structure.streamClasses')],
+                    ].map(([icon, label]) => (
+                        <StatCard key={icon} icon={icon} label={label} colorClass="info" className="adm-struct-stat" loading />
+                    ))}
+                </div>
+            )}
+            <div className="settings-block" aria-hidden="true">
+                <div className="settings-block-label">
+                    <p className="settings-block-title">{t('settings.structure.addSection')}</p>
+                    <p className="settings-block-desc">{t('settings.structure.addSectionDesc')}</p>
+                </div>
+                <div className="settings-block-input-row">
+                    <div className="form-input skel-input flex-1" />
+                    <span className="btn btn-primary btn-sm"><span className="material-symbols-rounded icon-sm">add</span> {t('common.add')}</span>
+                </div>
+            </div>
+            <div className="settings-border-section" aria-hidden="true">
+                {[0, 1].map(i => (
+                    <div key={i} className="sec-config-block">
+                        <p className="sec-config-block-title"><SkeletonLine width="6rem" /></p>
+                        <SkeletonRowList items={2} quiet iconClassName="" figure={false} />
+                    </div>
+                ))}
+            </div>
+        </div>
+    )
     if (error && !draft.length)    return <p className="adm-danger">{t('common.errorPrefix')}: {error}</p>
 
     const totalYears   = draft.reduce((sum, sec) => sum + sec.years.length, 0)

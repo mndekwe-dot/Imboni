@@ -16,6 +16,7 @@ import { assignSubjectTones, homeRoomOf, currentPeriodIndex, shortTeacher } from
 import { teacherSlotsToSchedule } from './teacherSchedule'
 import { DAYS, DAY_SHORT, EXTRA_SLOTS, extraSchedules } from '../../data/extraTimetable'
 import { PERIODS, academicSchedules } from '../../data/academicTimetable'
+import { SkeletonLine } from '../ui/Skeleton'
 import '../../styles/timetable.css'
 
 /* The academic grid looks a schedule up by class id. A teacher's week is not
@@ -51,6 +52,45 @@ function PeriodHead({ label, time, isNow }) {
             <span>{label}</span>
             {isNow && <span className="tt-now-tag">Now</span>}
         </th>
+    )
+}
+
+/* The grid while the week loads: the real table, real day headings (today
+   marked as it will be), and period rows whose cells hold a subject line and a
+   teacher line of bars -- the shape of a filled cell, so the grid does not
+   change size when the lessons arrive. */
+function TimetableGridSkeleton({ days, todayDayIndex, rows }) {
+    const { t } = useTranslation()
+    return (
+        <div className="tt-wrap">
+            <span className="sr-only" role="status" aria-live="polite">{t('common.loading')}</span>
+            <table className="tt-table" aria-hidden="true">
+                <thead>
+                    <tr>
+                        <th className="tt-time-head" scope="col">{t('timetable.copy.timeSlot')}</th>
+                        {days.map(i => (
+                            <DayHead key={DAYS[i]} label={DAY_SHORT[i]} colIndex={i + 1} isToday={i === todayDayIndex} />
+                        ))}
+                    </tr>
+                </thead>
+                <tbody>
+                    {Array.from({ length: rows }, (_, r) => (
+                        <tr key={r}>
+                            <th className="tt-time-cell" scope="row">
+                                <strong><SkeletonLine width="3rem" /></strong>
+                                <span><SkeletonLine width="3.5rem" /></span>
+                            </th>
+                            {days.map(i => (
+                                <td key={DAYS[i]} className={`tt-cell tt-col-${i + 1}`}>
+                                    <div className="tt-subject"><SkeletonLine width="75%" /></div>
+                                    <div className="tt-cell-meta"><span className="tt-teacher"><SkeletonLine width="3rem" /></span></div>
+                                </td>
+                            ))}
+                        </tr>
+                    ))}
+                </tbody>
+            </table>
+        </div>
     )
 }
 
@@ -356,6 +396,7 @@ export function Timetable({
     currentMonday: controlledMonday = null,
     onMoveSlot   = null,
     shortcuts    = true,
+    loading      = false,   // draw the grid's skeleton; toolbar and day tabs stay real
 }) {
     const { t } = useTranslation()
     /* A teacher's rows are pivoted into the academic grid's shape once per
@@ -449,7 +490,10 @@ export function Timetable({
                 />
             )}
 
-            {type === 'teacher' && teacherPeriods.length === 0 ? (
+            {loading ? (
+                <TimetableGridSkeleton days={days} todayDayIndex={todayDayIndex}
+                    rows={type === 'extracurricular' ? (slots?.length || 6) : (periods?.length || 7)} />
+            ) : type === 'teacher' && teacherPeriods.length === 0 ? (
                 <p className="tt-note">{t('timetable.copy.noLessonsScheduledForThisTermYet')}</p>
             ) : type === 'teacher' ? (
                 <AcademicTimetable

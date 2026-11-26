@@ -7,7 +7,7 @@ import '../../styles/components.css'
 import { useToast } from '../../context/ToastContext'
 import { errorMessage } from '../../utils/errors'
 import { ModalOverlay } from '../ui/ModalOverlay'
-import { SkeletonList } from '../../components/ui/Skeleton'
+import { SkeletonRowList } from '../../components/ui/Skeleton'
 
 const TABS = [
     { key: 'profile', labelKey: 'modals.conduct.tabProfile', icon: 'person' },
@@ -130,7 +130,8 @@ function ProfileTab({ student, stats, history, histLoading }) {
                 </div>
 
                 {histLoading ? (
-                    <SkeletonList items={3} flush label={t('modals.conduct.loadingHistory')} />
+                    <SkeletonRowList items={3} label={t('modals.conduct.loadingHistory')} as="div" listClassName="scm-history"
+                        itemClassName="scm-history-item" iconClassName="disc-activity-icon scm-history-icon" mainClassName="scm-history-main" figure={false} />
                 ) : history.length === 0 ? (
                     <div className="scm-empty">
                         <span className="material-symbols-rounded scm-empty-icon" aria-hidden="true">

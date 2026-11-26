@@ -28,7 +28,7 @@ import { adminNavItems, adminSecondaryItems } from './Admin/adminNav'
 import { librarianNavItems, librarianSecondaryItems } from './Library/librarianNav'
 import { bursarNavItems, bursarSecondaryItems } from './Finance/bursarNav'
 import { TabGroup } from '../components/ui/TabGroup'
-import { SkeletonList } from '../components/ui/Skeleton'
+import { SkeletonLine } from '../components/ui/Skeleton'
 
 // Lookup table — given a role string, returns the correct sidebar nav items.
 // Each portal exports its own nav from its own file — one source of truth.
@@ -529,7 +529,23 @@ export function Account() {
                                     </div>
                                     <div className="card-content">
                                         {prefs === null ? (
-                                            <SkeletonList items={4} avatar={false} flush label={t('common.loading')} />
+                                            <div className="notif-list">
+                                                {/* The real rows -- the channels are fixed -- with
+                                                    the switches held off until the saved values land. */}
+                                                <span className="sr-only" role="status" aria-live="polite">{t('common.loading')}</span>
+                                                {NOTIF_CHANNELS.map(channel => (
+                                                    <div key={channel.field} className="notif-row" aria-hidden="true">
+                                                        <div>
+                                                            <div className="notif-label">{t(channel.labelKey)}</div>
+                                                            <div className="notif-desc">{t(channel.descKey)}</div>
+                                                        </div>
+                                                        <label className="toggle-wrap">
+                                                            <input type="checkbox" disabled tabIndex={-1} checked={false} readOnly />
+                                                            <span className="toggle-thumb"></span>
+                                                        </label>
+                                                    </div>
+                                                ))}
+                                            </div>
                                         ) : (
                                             <div className="notif-list">
                                                 {/* One row per delivery channel, because that is what
@@ -598,7 +614,20 @@ export function Account() {
                                         </div>
                                         <div className="card-content">
                                             {children === null ? (
-                                                <SkeletonList items={2} flush label={t('account.loadingChildren')} />
+                                                <div className="linked-children-list">
+                                                    <span className="sr-only" role="status" aria-live="polite">{t('account.loadingChildren')}</span>
+                                                    {[0, 1].map(i => (
+                                                        <div key={i} className="linked-child-item" aria-hidden="true">
+                                                            <div className="child-brief">
+                                                                <div className="avatar-sm"><span className="skel skel-fill" /></div>
+                                                                <div>
+                                                                    <p className="name"><SkeletonLine width="8rem" /></p>
+                                                                    <p className="id-tag"><SkeletonLine width="6rem" /></p>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    ))}
+                                                </div>
                                             ) : children.length === 0 ? (
                                                 <p className="u-muted u-sm">{t('account.noChildren')}</p>
                                             ) : (

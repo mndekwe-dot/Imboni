@@ -20,7 +20,7 @@ import { StatCard } from '../../components/layout/StatCard'
 import { useToast } from '../../context/ToastContext'
 import { errorMessage } from '../../utils/errors'
 import { ModalOverlay } from '../../components/ui/ModalOverlay'
-import { SkeletonCards, SkeletonList } from '../../components/ui/Skeleton'
+import { SkeletonRowList } from '../../components/ui/Skeleton'
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 
@@ -502,7 +502,23 @@ export function DisSettings() {
                                 )}
 
                                 {facLoading ? (
-                                    <SkeletonCards count={2} lines={4} label={t('dis.settings.loadingFacilities')} />
+                                    <>
+                                        {/* The four facility cards under their real titles, rows as bars. */}
+                                        <span className="sr-only" role="status" aria-live="polite">{t('dis.settings.loadingFacilities')}</span>
+                                        {[
+                                            ['meeting_room', 'dis.settings.dormitorySections'],
+                                            ['hotel',        'dis.settings.dormitories'],
+                                            ['restaurant',   'dis.settings.diningHalls'],
+                                            ['category',     'dis.settings.otherRooms'],
+                                        ].map(([icon, key], i) => (
+                                            <div key={key} className={`card${i < 3 ? ' mb-1-5' : ''}`} aria-hidden="true">
+                                                <div className="card-header">
+                                                    <h2 className="card-title"><span className="material-symbols-rounded">{icon}</span> {t(key)}</h2>
+                                                </div>
+                                                <div className="card-content"><SkeletonRowList items={2} quiet iconClassName="" /></div>
+                                            </div>
+                                        ))}
+                                    </>
                                 ) : (
                                     <>
                                         {/* ── Dormitory Sections ── */}
@@ -643,7 +659,27 @@ export function DisSettings() {
                         {activeTab === 'structure' && (
                             <>
                                 {loading ? (
-                                    <SkeletonList items={3} />
+                                    /* The tab's own shape: its three stat tiles (real labels),
+                                       then the structure card, whose editor draws its own
+                                       skeleton until the config is in. */
+                                    <>
+                                        <div className="portal-stat-grid mb-1-5">
+                                            {[
+                                                ['info', 'layers', t('common.sections')],
+                                                ['success', 'calendar_month', t('common.yearGroups')],
+                                                ['warning', 'groups', t('common.streamClasses')],
+                                            ].map(([tone, icon, label]) => (
+                                                <StatCard key={icon} icon={icon} label={label} colorClass={tone} loading />
+                                            ))}
+                                        </div>
+                                        <div className="card">
+                                            <div className="card-header">
+                                                <h2 className="card-title">{t('dis.settings.structureTitle')}</h2>
+                                                <span className="settings-info-text">{t('dis.settings.structureHint')}</span>
+                                            </div>
+                                            <div className="card-content"><SchoolStructureEditor showStats={false} /></div>
+                                        </div>
+                                    </>
                                 ) : error ? (
                                     <p className="u-pad disc-danger">{t('common.errorPrefix')}: {error}</p>
                                 ) : (

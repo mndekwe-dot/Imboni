@@ -17,7 +17,7 @@ import '../../styles/components.css'
 import '../../styles/parent.css'
 import { useToast } from '../../context/ToastContext'
 import { errorMessage, partialLoad } from '../../utils/errors'
-import { SkeletonList } from '../../components/ui/Skeleton'
+import { SkeletonLine, SkeletonRowList } from '../../components/ui/Skeleton'
 
 const ASSESSMENT_ICON = {
     quiz:          { iconClass: 'quiz',  icon: 'quiz'        },
@@ -187,7 +187,28 @@ export function ParentDashboard() {
                     />
                     <DashboardContent>
                         {loadingChildren ? (
-                            <SkeletonList items={3} />
+                            /* The child tabs with one placeholder tab, then the child's
+                               stat strip and assessments card in their loading shapes. */
+                            <div className="tabs">
+                                <div className="tabs-list" aria-hidden="true">
+                                    <span className="tabs-trigger active">
+                                        <span className="tabs-trigger-avatar"><span className="skel skel-fill" /></span>
+                                        <SkeletonLine width="7rem" />
+                                    </span>
+                                </div>
+                                <div className="tabs-content active">
+                                    <ChildStats stats={null} loading />
+                                    <div className="card">
+                                        <div className="card-header">
+                                            <h3 className="card-title">{t('parent.results.recentAssessments')}</h3>
+                                            <span className="badge badge-secondary">{t('parent.results.thisTerm')}</span>
+                                        </div>
+                                        <div className="card-content">
+                                            <SkeletonRowList items={3} quiet as="div" listClassName="assessment-list" itemClassName="assessment-item" iconClassName="assessment-icon" mainClassName="assessment-info" />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
                         ) : children.length === 0 ? (
                             <p className="u-pad u-muted">{t('parent.noChildren')}</p>
                         ) : (
@@ -216,7 +237,7 @@ export function ParentDashboard() {
                                             </div>
                                             <div className="card-content">
                                                 {loadingData ? (
-                                                    <SkeletonList items={3} />
+                                                    <SkeletonRowList items={3} as="div" listClassName="assessment-list" itemClassName="assessment-item" iconClassName="assessment-icon" mainClassName="assessment-info" />
                                                 ) : assessments.length === 0 ? (
                                                     <p className="u-muted">{t('parent.results.noAssessments')}</p>
                                                 ) : (

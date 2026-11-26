@@ -72,11 +72,11 @@ export function LibraryReports() {
     return (
         <LibraryShell title={t('library.reports.title')} subtitle={t('library.reports.subtitle')}>
             <div className="portal-stat-grid mb-1-5">
-                <StatCard icon="swap_horiz" value={loading ? '-' : report?.total_loans ?? 0}
+                <StatCard loading={loading} icon="swap_horiz" value={loading ? '-' : report?.total_loans ?? 0}
                     label={t('library.reports.loans')} colorClass="info" />
-                <StatCard icon="local_library" value={loading ? '-' : (report?.popular || []).length}
+                <StatCard loading={loading} icon="local_library" value={loading ? '-' : (report?.popular || []).length}
                     label={t('library.reports.titlesMoving')} />
-                <StatCard icon="inventory_2" value={loading ? '-' : (report?.dead_stock || []).length}
+                <StatCard loading={loading} icon="inventory_2" value={loading ? '-' : (report?.dead_stock || []).length}
                     label={t('library.reports.neverBorrowed')}
                     colorClass={(report?.dead_stock || []).length ? 'warning' : ''} />
             </div>

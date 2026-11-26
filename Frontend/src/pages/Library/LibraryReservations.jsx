@@ -9,7 +9,7 @@ import { errorMessage } from '../../utils/errors'
 import { formatDate } from '../../utils/date'
 import { cancelReservation, getReservations } from '../../api/library'
 import { LibraryShell } from './LibraryShell'
-import { SkeletonList } from '../../components/ui/Skeleton'
+import { SkeletonRowList } from '../../components/ui/Skeleton'
 
 /**
  * The hold queue: who is waiting, and what is sitting on the hold shelf.
@@ -54,9 +54,9 @@ export function LibraryReservations() {
             subtitle={t('library.reservations.subtitle')}
         >
             <div className="portal-stat-grid mb-1-5">
-                <StatCard icon="inventory" value={loading ? '-' : ready.length}
+                <StatCard loading={loading} icon="inventory" value={loading ? '-' : ready.length}
                     label={t('library.reservations.onHoldShelf')} colorClass="success" />
-                <StatCard icon="hourglass_top" value={loading ? '-' : waiting.length}
+                <StatCard loading={loading} icon="hourglass_top" value={loading ? '-' : waiting.length}
                     label={t('library.reservations.inQueue')} colorClass="info" />
             </div>
 
@@ -67,7 +67,7 @@ export function LibraryReservations() {
                 count={loading ? null : t('library.reservationCount', { count: ready.length })}
             >
                 {loading ? (
-                    <SkeletonList items={3} />
+                    <SkeletonRowList items={3} listClassName="lib-loan-list" itemClassName="lib-loan-row" iconClassName="lib-loan-icon" mainClassName="lib-loan-main" />
                 ) : ready.length === 0 ? (
                     <EmptyState
                         icon="inventory"
@@ -112,7 +112,7 @@ export function LibraryReservations() {
                 count={loading ? null : t('library.reservationCount', { count: waiting.length })}
             >
                 {loading ? (
-                    <SkeletonList items={3} />
+                    <SkeletonRowList items={3} listClassName="lib-loan-list" itemClassName="lib-loan-row" iconClassName="lib-loan-icon" mainClassName="lib-loan-main" />
                 ) : waiting.length === 0 ? (
                     <EmptyState
                         icon="hourglass_empty"

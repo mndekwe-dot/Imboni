@@ -23,7 +23,7 @@ import { usePagination } from '../../hooks/usePagination'
 import '../../styles/tables.css'
 import { useToast } from '../../context/ToastContext'
 import { partialLoad } from '../../utils/errors'
-import { SkeletonCards } from '../../components/ui/Skeleton'
+import { SkeletonLine } from '../../components/ui/Skeleton'
 
 const CATEGORY_COLOR = {
     urgent:   { bg: 'var(--destructive-surface)', border: 'var(--destructive)', badge: 'var(--destructive-surface)', text: 'var(--destructive-text)', icon: 'priority_high'  },
@@ -76,8 +76,28 @@ function relDate(dateStr) {
 // var(--destructive), var(--cat-violet)) - colour literals in JSX, disconnected from the palette
 // and from any meaning. The boxes now name a semantic family instead, so
 // "urgent" is the same red here as everywhere else in the app.
-function StatBox({ icon, value, label, tone }) {
-    return <StatCard icon={icon} value={value} label={label} colorClass={tone} />
+function StatBox({ icon, value, label, tone, loading }) {
+    return <StatCard icon={icon} value={value} label={label} colorClass={tone} loading={loading} />
+}
+
+/* The feed while it loads: the real `.pann-card` with bars for its words. */
+function AnnouncementCardSkeleton({ count = 3, label }) {
+    return (
+        <>
+            <span className="sr-only" role="status" aria-live="polite">{label}</span>
+            {Array.from({ length: count }, (_, i) => (
+                <div key={i} className="pann-card pann-card--read" aria-hidden="true">
+                    <div className="pann-card-icon"><span className="skel skel-fill" /></div>
+                    <div className="pann-card-body">
+                        <div className="pann-card-meta"><span className="pann-cat-badge"><SkeletonLine width="3.5rem" /></span><span className="pann-meta-text"><SkeletonLine width="5rem" /></span></div>
+                        <h4 className="pann-card-title"><SkeletonLine width={`${45 + (i % 3) * 12}%`} /></h4>
+                        <p className="pann-card-content"><SkeletonLine width="100%" /><br /><SkeletonLine width="65%" /></p>
+                        <div className="pann-card-footer"><span className="pann-card-author"><SkeletonLine width="7rem" /></span></div>
+                    </div>
+                </div>
+            ))}
+        </>
+    )
 }
 
 function AnnouncementCard({ ann, onMarkRead }) {
@@ -215,10 +235,10 @@ export function ParentAnnouncements() {
                     <DashboardContent>
                         {/* Stats row */}
                         <div className="portal-stat-grid mb-1-5">
-                            <StatBox icon="inbox"             value={loading ? '-' : announcements.length} label={t('announcements.statTotal')}    tone="info" />
-                            <StatBox icon="mark_email_unread" value={loading ? '-' : unreadCount}          label={t('announcements.statUnread')}   tone="warning" />
-                            <StatBox icon="priority_high"     value={loading ? '-' : urgentCount}          label={t('announcements.catUrgent')}    tone="red" />
-                            <StatBox icon="event"             value={loading ? '-' : eventCount}           label={t('announcements.statUpcoming')} tone="" />
+                            <StatBox loading={loading} icon="inbox"             value={loading ? '-' : announcements.length} label={t('announcements.statTotal')}    tone="info" />
+                            <StatBox loading={loading} icon="mark_email_unread" value={loading ? '-' : unreadCount}          label={t('announcements.statUnread')}   tone="warning" />
+                            <StatBox loading={loading} icon="priority_high"     value={loading ? '-' : urgentCount}          label={t('announcements.catUrgent')}    tone="red" />
+                            <StatBox loading={loading} icon="event"             value={loading ? '-' : eventCount}           label={t('announcements.statUpcoming')} tone="" />
                         </div>
 
                         {/* The shared FilterBar in a toolbar card, as on every
@@ -257,7 +277,7 @@ export function ParentAnnouncements() {
                             count={loading ? null : t('announcements.count', { count: visible.length })}
                         >
                             {loading ? (
-                                <SkeletonCards count={3} lines={3} label={t('announcements.loading')} />
+                                <div className="u-stack-sm"><AnnouncementCardSkeleton label={t('announcements.loading')} /></div>
                             ) : visible.length === 0 ? (
                                 <EmptyState
                                     icon="inbox"

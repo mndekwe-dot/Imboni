@@ -14,7 +14,7 @@ import { useToast } from '../../context/ToastContext'
 import { errorMessage } from '../../utils/errors'
 import { formatDate } from '../../utils/date'
 import { FinanceShell, Money, formatAmount } from './FinanceShell'
-import { SkeletonCards } from '../../components/ui/Skeleton'
+import { SkeletonRowList } from '../../components/ui/Skeleton'
 
 /**
  * Where the money actually is.
@@ -62,9 +62,9 @@ export function FinanceCash() {
             )}
 
             <div className="portal-stat-grid mb-1-5">
-                <StatCard icon="savings" value={loading ? '-' : <Money value={data?.total} />}
+                <StatCard loading={loading} icon="savings" value={loading ? '-' : <Money value={data?.total} />}
                     label={t('finance.cash.totalHeld')} />
-                <StatCard icon="account_balance" value={loading ? '-' : accounts.length}
+                <StatCard loading={loading} icon="account_balance" value={loading ? '-' : accounts.length}
                     label={t('finance.cash.accounts')} colorClass="info" />
             </div>
 
@@ -73,7 +73,30 @@ export function FinanceCash() {
                 (or the taller empty state) and push the toolbar and movements
                 ~250px down. Re-filtering keeps the last answer on screen
                 instead of collapsing back to a skeleton. */}
-            {firstLoad ? <SkeletonCards count={2} lines={4} /> : <>
+            {firstLoad ? <>
+                <ListSection icon="account_balance" title={t('finance.cash.accounts')}
+                    headerRight={<span className="btn btn-outline btn-sm" aria-hidden="true">
+                        <span className="material-symbols-rounded icon-sm">add</span>{t('finance.cash.addAccount')}
+                    </span>}>
+                    <SkeletonRowList items={3} />
+                </ListSection>
+                <div className="toolbar-card mb-1-5 mt-1-5" aria-hidden="true">
+                    <select className="form-input class-filter-select" disabled tabIndex={-1}>
+                        <option>{t('finance.cash.allAccounts')}</option>
+                    </select>
+                    <span className="btn btn-outline btn-sm"><span className="material-symbols-rounded icon-sm">swap_horiz</span>{t('finance.cash.transfer')}</span>
+                    <span className="btn btn-outline btn-sm"><span className="material-symbols-rounded icon-sm">fact_check</span>{t('finance.cash.count')}</span>
+                </div>
+                <DataTable loading data={[]} renderRow={() => null}
+                    title={t('finance.cash.movements')} icon="receipt_long"
+                    columns={[
+                        { label: t('common.date') },
+                        { label: t('finance.cash.account') },
+                        { label: t('finance.cash.reason') },
+                        { label: t('common.description') },
+                        { label: t('finance.fields.amount'), align: 'right' },
+                    ]} />
+            </> : <>
             <ListSection icon="account_balance" title={t('finance.cash.accounts')}
                 count={loading ? null : accounts.length}
                 headerRight={

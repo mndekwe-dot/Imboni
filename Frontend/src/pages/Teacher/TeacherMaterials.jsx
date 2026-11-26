@@ -19,7 +19,8 @@ import '../../styles/layout.css'
 import '../../styles/components.css'
 import '../../styles/teacher.css'
 import { confirmDialog } from '../../utils/confirm'
-import { SkeletonList } from '../../components/ui/Skeleton'
+import { SkeletonFormGrid } from '../../components/ui/Skeleton'
+import { ClassMaterialsSkeleton } from '../../components/materials/MaterialList'
 
 /**
  * Notes, slides, past papers and video links a teacher shares with a class.
@@ -121,7 +122,11 @@ export function TeacherMaterials() {
                     />
                     <DashboardContent>
                         {loading ? (
-                            <SkeletonList items={3} />
+                            /* The class picker's three selects, then a subject card. */
+                            <>
+                                <div className="card" aria-hidden="true"><div className="card-content"><SkeletonFormGrid fields={3} /></div></div>
+                                <ClassMaterialsSkeleton search={false} />
+                            </>
                         ) : loadError ? (
                             <p className="form-error">{loadError}</p>
                         ) : noClasses ? (

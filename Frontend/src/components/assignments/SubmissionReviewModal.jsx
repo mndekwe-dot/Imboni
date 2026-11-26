@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Modal } from '../ui/Modal'
 import { getSubmissionReview, overrideSubmissionMarks } from '../../api/teacher'
 import { errorMessage } from '../../utils/errors'
-import { SkeletonList } from '../ui/Skeleton'
+import { SkeletonLine } from '../ui/Skeleton'
 
 /**
  * One student's quiz, with the marking open to correction.
@@ -99,7 +99,16 @@ export function SubmissionReviewModal({ submissionId, onClose, onSaved }) {
             }
         >
             {loading ? (
-                <SkeletonList items={3} />
+                /* The review's own shape: the meta line, then question blocks. */
+                <>
+                    <span className="sr-only" role="status" aria-live="polite">{t('common.loading')}</span>
+                    <div className="quiz-review-meta" aria-hidden="true"><SkeletonLine width="10rem" /></div>
+                    {[0, 1, 2].map(i => (
+                        <div key={i} className="quiz-review-q" aria-hidden="true">
+                            <SkeletonLine width={`${60 + (i % 2) * 20}%`} /><br /><SkeletonLine width="40%" />
+                        </div>
+                    ))}
+                </>
             ) : !data ? (
                 <p className="u-muted">{error}</p>
             ) : (

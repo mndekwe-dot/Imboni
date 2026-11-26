@@ -17,7 +17,7 @@ import '../../styles/components.css'
 import '../../styles/student.css'
 import { StatCard } from '../../components/layout/StatCard'
 import { formatBytes } from '../../components/materials/MaterialList'
-import { SkeletonCards } from '../../components/ui/Skeleton'
+import { SkeletonLine } from '../../components/ui/Skeleton'
 
 const STATUS_TABS = ['All', 'Pending', 'Submitted', 'Overdue']
 
@@ -112,6 +112,32 @@ function AssignmentStat({ iconClass, icon, value, label }) {
  * Offering both paper buttons on every card let an upload task be "done" with
  * nothing attached.
  */
+/* Assignments while they load: the real `.assignment-card` -- icon, title,
+   subject line, due date and status tag -- with bars for the words, inside the
+   list frame the loaded cards use. */
+function AssignmentCardsSkeleton({ count = 4, label }) {
+    return (
+        <div className="card">
+            <span className="sr-only" role="status" aria-live="polite">{label}</span>
+            {Array.from({ length: count }, (_, i) => (
+                <div key={i} className={i < count - 1 ? 'border-bottom-sep' : ''} aria-hidden="true">
+                    <div className="assignment-card">
+                        <div className="assignment-icon"><span className="skel skel-fill" /></div>
+                        <div className="assignment-body">
+                            <div className="assignment-title"><SkeletonLine width={`${40 + (i % 3) * 12}%`} /></div>
+                            <div className="assignment-subject"><SkeletonLine width="8rem" /></div>
+                            <div className="assignment-meta">
+                                <span className="assignment-due"><SkeletonLine width="6rem" /></span>
+                                <span className="assignment-status-tag"><SkeletonLine width="4rem" /></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            ))}
+        </div>
+    )
+}
+
 function AssignmentCard({ assignment, onSubmit, onOpenQuiz }) {
     const { t } = useTranslation()
     const fileRef = useRef(null)
@@ -383,7 +409,7 @@ export function StudentAssignments() {
 
                         {/* Assignments: paper and online */}
                         {loading ? (
-                            <SkeletonCards count={3} lines={3} label={t('student.assignments.loading')} />
+                            <AssignmentCardsSkeleton label={t('student.assignments.loading')} />
                         ) : filtered.length === 0 ? (
                             <EmptyState
                                 icon="assignment"

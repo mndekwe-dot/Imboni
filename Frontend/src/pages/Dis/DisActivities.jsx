@@ -21,7 +21,8 @@ import { DashboardContent } from '../../components/layout/DashboardContent'
 import { StatCard } from '../../components/layout/StatCard'
 import { useToast } from '../../context/ToastContext'
 import { errorMessage } from '../../utils/errors'
-import { SkeletonCards, SkeletonList } from '../../components/ui/Skeleton'
+import { SkeletonList } from '../../components/ui/Skeleton'
+import { StaffCardsSkeleton } from './DisSkeletons'
 
 /* Category keys, resolved inside the component. As plain strings the whole
    filter row stayed English under the language switch. */
@@ -292,7 +293,7 @@ export function DisActivities() {
 
                         <div className="portal-stat-grid">
                             {stats.map((s, i) => (
-                                <StatCard key={i} icon={s.icon} value={loading ? '-' : s.value} label={s.label} colorClass={s.iconClass} />
+                                <StatCard loading={loading} key={i} icon={s.icon} value={loading ? '-' : s.value} label={s.label} colorClass={s.iconClass} />
                             ))}
                         </div>
 
@@ -303,7 +304,18 @@ export function DisActivities() {
                             panel's and the page's data are in. */}
                         <ConsentRequestsPanel show={ready} onReady={markConsentReady} />
 
-                        {!ready && <SkeletonCards count={3} lines={2} label={t('dis.activities.loading')} />}
+                        {!ready && <>
+                            <div className="toolbar-card" aria-hidden="true">
+                                <FilterBar options={filterOptions} active={filter} onChange={() => {}} />
+                                <div className="toolbar-spacer" />
+                                <span className="btn btn-primary btn-sm">
+                                    <span className="material-symbols-rounded icon-sm">add</span> {t('dis.activities.newClub')}
+                                </span>
+                            </div>
+                            <ListSection icon="emoji_events" title={t('dis.studentLife.allActivities')}>
+                                <StaffCardsSkeleton label={t('dis.activities.loading')} />
+                            </ListSection>
+                        </>}
 
                         {ready && <>
                         <div className="toolbar-card">

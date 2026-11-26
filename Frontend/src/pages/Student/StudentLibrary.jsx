@@ -21,7 +21,8 @@ import '../../styles/layout.css'
 import '../../styles/components.css'
 import '../../styles/tables.css'
 import '../../styles/library.css'
-import { SkeletonList } from '../../components/ui/Skeleton'
+import { SkeletonRowList, SkeletonStatStrip, SkeletonToolbar } from '../../components/ui/Skeleton'
+import { BookGridSkeleton } from '../Library/BookGridSkeleton'
 
 /**
  * The library, as a student sees it: what is on the shelf, and what they have.
@@ -118,19 +119,25 @@ export function StudentLibrary() {
                                 description={t('library.student.unavailableDesc')}
                             />
                         ) : checking ? (
-                            <SkeletonList items={3} />
+                            /* The page's own shape: its four stat tiles, the
+                               search bar and the book grid. */
+                            <>
+                                <SkeletonStatStrip count={4} />
+                                <div className="toolbar-card" aria-hidden="true"><SkeletonToolbar /></div>
+                                <BookGridSkeleton />
+                            </>
                         ) : (
                             <>
                                 <div className="portal-stat-grid mb-1-5">
-                                    <StatCard icon="book" value={loading ? '-' : openLoans.length}
+                                    <StatCard loading={loading} icon="book" value={loading ? '-' : openLoans.length}
                                         label={t('library.student.borrowed')} colorClass="info" />
-                                    <StatCard icon="schedule" value={loading ? '-' : overdue.length}
+                                    <StatCard loading={loading} icon="schedule" value={loading ? '-' : overdue.length}
                                         label={t('library.stats.overdue')}
                                         colorClass={overdue.length ? 'warning' : ''} />
-                                    <StatCard icon="bookmark"
+                                    <StatCard loading={loading} icon="bookmark"
                                         value={loading ? '-' : (mine?.reservations?.length ?? 0)}
                                         label={t('library.student.reservations')} />
-                                    <StatCard icon="inventory_2" value={loading ? '-' : (mine?.limit ?? '-')}
+                                    <StatCard loading={loading} icon="inventory_2" value={loading ? '-' : (mine?.limit ?? '-')}
                                         label={t('library.student.limit')} />
                                 </div>
 
@@ -173,7 +180,7 @@ export function StudentLibrary() {
                                                 : t('library.titleCount', { count: visible.length })}
                                         >
                                             {loading ? (
-                                                <SkeletonList items={3} />
+                                                <BookGridSkeleton />
                                             ) : visible.length === 0 ? (
                                                 <EmptyState
                                                     icon={search ? 'search_off' : 'menu_book'}
@@ -218,7 +225,7 @@ function MyLoans({ loans, loading }) {
             count={loading ? null : t('library.loanCount', { count: loans.length })}
         >
             {loading ? (
-                <SkeletonList items={3} />
+                <SkeletonRowList items={3} listClassName="lib-loan-list" itemClassName="lib-loan-row" iconClassName="lib-loan-icon" mainClassName="lib-loan-main" />
             ) : loans.length === 0 ? (
                 <EmptyState
                     icon="book"

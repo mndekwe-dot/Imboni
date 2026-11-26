@@ -4,7 +4,6 @@ import { Modal } from '../ui/Modal'
 import { StatCard } from '../layout/StatCard'
 import { getAssignmentStats } from '../../api/teacher'
 import { errorMessage } from '../../utils/errors'
-import { SkeletonList } from '../ui/Skeleton'
 
 /**
  * How the class did on one assignment.
@@ -52,7 +51,13 @@ export function AssignmentStatsModal({ assignment, onClose }) {
             }
         >
             {loading ? (
-                <SkeletonList items={3} />
+                /* The four stat tiles under their real labels, figures as bars. */
+                <div className="portal-stat-grid mb-1-5">
+                    <StatCard loading icon="group" label={t('teacher.assignments.statHandedIn')} />
+                    <StatCard loading icon="grading" label={t('teacher.assignments.statMarked')} colorClass="success" />
+                    <StatCard loading icon="percent" label={t('teacher.assignments.statAverage')} />
+                    <StatCard loading icon="check_circle" label={t('teacher.assignments.statPassRate')} />
+                </div>
             ) : !stats ? (
                 <p className="u-muted">{error}</p>
             ) : (

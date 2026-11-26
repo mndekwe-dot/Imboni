@@ -15,7 +15,7 @@ import '../../styles/layout.css'
 import '../../styles/components.css'
 import '../../styles/parent.css'
 import '../../styles/tables.css'
-import { SkeletonList } from '../../components/ui/Skeleton'
+import { SkeletonDataTable } from '../../components/ui/Skeleton'
 
 const toList = d => Array.isArray(d) ? d : (d?.results ?? [])
 
@@ -119,7 +119,7 @@ export function ParentAssignments() {
                         )}
 
                         {loading ? (
-                            <SkeletonList items={3} />
+                            <SkeletonDataTable rows={5} cols={6} avatarFirst={false} />
                         ) : children.length === 0 ? (
                             <p className="u-pad u-muted">{t('parent.noChildren')}</p>
                         ) : (
@@ -166,10 +166,9 @@ export function ParentAssignments() {
                                     <FilterBar options={filterOptions} active={filter} onChange={setFilter} />
                                 </div>
 
-                                {loadingChild ? (
-                                    <SkeletonList items={3} />
-                                ) : (
+                                {(
                                     <DataTable
+                                        loading={loadingChild}
                                         title={t('parent.assignments.tableTitle', {
                                             name: child?.student_name ?? '',
                                         })}

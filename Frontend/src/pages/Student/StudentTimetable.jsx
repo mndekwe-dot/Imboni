@@ -11,7 +11,6 @@ import { getStudentTimetable } from '../../api/student'
 import '../../styles/layout.css'
 import '../../styles/components.css'
 import '../../styles/student.css'
-import { SkeletonList } from '../../components/ui/Skeleton'
 
 /**
  * The student's class week, as the DOS built it. It used to render the static
@@ -65,12 +64,13 @@ export function StudentTimetable() {
                     <DashboardContent>
                         <div className="card">
                             <div className="card-content">
-                                {loading ? (
-                                    <SkeletonList items={3} />
-                                ) : error ? (
+                                {/* The real timetable throughout: while a week loads it
+                                    keeps its toolbar and draws its grid as a skeleton. */}
+                                {!loading && error ? (
                                     <p className="u-pad u-muted">{t('student.timetable.loadError')}</p>
                                 ) : (
                                     <Timetable
+                                        loading={loading}
                                         type="teacher"
                                         teacherSlots={slots}
                                         freeLabel=""

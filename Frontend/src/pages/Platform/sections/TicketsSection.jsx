@@ -5,7 +5,7 @@ import {
 } from '../../../api/platform'
 import { useToast } from '../../../context/ToastContext'
 import { errorMessage } from '../../../utils/errors'
-import { SkeletonList, SkeletonText } from '../../../components/ui/Skeleton'
+import { PfGridSkeleton, TicketRowsSkeleton } from './PlatformSkeletons'
 
 const STATUS_CLS = { open: 'warn', in_progress: 'info', resolved: 'ok', closed: 'bad' }
 const PRIORITY_CLS = { low: 'info', normal: 'info', high: 'warn', urgent: 'bad' }
@@ -25,7 +25,7 @@ function SchoolContext({ data }) {
     const c = (key, vars) => t(`platform.tickets.ctx.${key}`, vars)
     const statusWord = s => t(`platform.tickets.status.${s}`, { defaultValue: String(s).replace('_', ' ') })
 
-    if (!data) return <SkeletonText lines={5} label={c('loading')} />
+    if (!data) return <PfGridSkeleton fields={6} callout />
     if (!data.school) {
         return <p className="platform-muted pf-tight">{c('gone')}</p>
     }
@@ -168,7 +168,7 @@ export function TicketsSection() {
                         </select>
                     </div>
                     {loading ? (
-                        <SkeletonList items={3} />
+                        <TicketRowsSkeleton />
                     ) : tickets.length === 0 ? (
                         <p className="platform-muted">{k('none')}</p>
                     ) : tickets.map(tk => (

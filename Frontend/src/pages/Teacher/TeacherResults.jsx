@@ -28,7 +28,7 @@ import { errorMessage } from '../../utils/errors'
 import { downloadCsv } from '../../utils/exportTable'
 import { matchScores, scoreTemplate } from '../../utils/scoreImport'
 import { confirmDialog } from '../../utils/confirm'
-import { SkeletonPage, SkeletonTable } from '../../components/ui/Skeleton'
+import { SkeletonLine, SkeletonPage } from '../../components/ui/Skeleton'
 
 const ASSESSMENT_TYPES = [
     { value: 'quiz',         label: 'Quiz'         },
@@ -533,7 +533,23 @@ export function TeacherResults() {
                                 {!selectedClass ? (
                                     <EmptyState icon="school" title={t('common.noClassSelected')} description={t('teacher.results.pickerHintResults')} />
                                 ) : loadingData ? (
-                                    <SkeletonTable rows={8} cols={5} label={t('common.loading')} />
+                                    /* The page's own shape while it loads: the four mini stats
+                                       with bars for their figures, then the results table in
+                                       its loading state. A separate branch, so the loaded page
+                                       REPLACES it (the trend chart, when there is one, sits
+                                       between the two and would otherwise push the table). */
+                                    <>
+                                        <div className="mini-stats-row" aria-hidden="true">
+                                            {Array.from({ length: 4 }, (_, i) => (
+                                                <div key={i} className="mini-stat">
+                                                    <div className="mini-stat-value"><SkeletonLine width="3rem" /></div>
+                                                    <div className="mini-stat-label"><SkeletonLine width="5rem" /></div>
+                                                </div>
+                                            ))}
+                                        </div>
+                                        <DataTable loading data={[]} columns={['Student', 'Score', 'Grade', 'Date']}
+                                            title={`${classKey}${assessment ? ` (${assessment})` : ''}`} renderRow={() => null} />
+                                    </>
                                 ) : (
                                     <>
                                         {rows.length > 0 && (

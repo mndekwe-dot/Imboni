@@ -22,7 +22,7 @@ import { useToast } from '../../context/ToastContext'
 import { errorMessage } from '../../utils/errors'
 import { FinanceShell, Money, formatAmount } from './FinanceShell'
 import { pill } from '../../utils/tone'
-import { SkeletonList } from '../../components/ui/Skeleton'
+import { SkeletonFigureStrip, SkeletonRowList, SkeletonTable } from '../../components/ui/Skeleton'
 
 const MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july',
     'august', 'september', 'october', 'november', 'december']
@@ -116,13 +116,13 @@ export function FinancePayroll() {
                 ]} />
 
             <div className="portal-stat-grid">
-                <StatCard icon="groups" value={loading ? '-' : salaries.filter(s => s.is_active).length}
+                <StatCard loading={loading} icon="groups" value={loading ? '-' : salaries.filter(s => s.is_active).length}
                     label={t('finance.payroll.onPayroll')} colorClass="info" />
-                <StatCard icon="payments" value={loading ? '-' : <Money value={monthlyCost} />}
+                <StatCard loading={loading} icon="payments" value={loading ? '-' : <Money value={monthlyCost} />}
                     label={t('finance.payroll.monthlyNet')} />
-                <StatCard icon="person_alert" value={loading ? '-' : unpaid}
+                <StatCard loading={loading} icon="person_alert" value={loading ? '-' : unpaid}
                     label={t('finance.payroll.withoutSalary')} colorClass={unpaid ? 'warning' : ''} />
-                <StatCard icon="event_repeat" value={loading ? '-' : runs.length}
+                <StatCard loading={loading} icon="event_repeat" value={loading ? '-' : runs.length}
                     label={t('finance.payroll.runs')} />
             </div>
 
@@ -146,7 +146,7 @@ export function FinancePayroll() {
 
                         <ListSection icon="event_repeat" title={t('finance.payroll.runs')}
                             count={loading ? null : runs.length}>
-                            {loading ? <SkeletonList items={3} />
+                            {loading ? <SkeletonRowList items={3} />
                                 : runs.length === 0 ? (
                                     <EmptyState icon="payments" title={t('finance.payroll.noRuns')}
                                         description={t('finance.payroll.noRunsDesc')} />
@@ -233,7 +233,7 @@ function RunModal({ id, accounts, onClose, onChanged }) {
     return (
         <Modal onClose={onClose} title={run?.period_label || t('finance.payroll.title')}
             size="lg">
-            {!data ? <SkeletonList items={3} /> : (
+            {!data ? <div className="u-stack-1"><SkeletonFigureStrip count={3} /><SkeletonTable rows={4} cols={4} /></div> : (
                 <div className="u-stack-1">
                     <div className="figure-strip">
                         <div>

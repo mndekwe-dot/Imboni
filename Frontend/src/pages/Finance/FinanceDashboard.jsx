@@ -11,7 +11,7 @@ import { errorMessage } from '../../utils/errors'
 import { formatDate } from '../../utils/date'
 import { getFinanceDashboard, getFinanceReport } from '../../api/finance'
 import { FinanceShell, Money, categoryName, formatAmount } from './FinanceShell'
-import { SkeletonList } from '../../components/ui/Skeleton'
+import { SkeletonRowList } from '../../components/ui/Skeleton'
 
 /**
  * The school's money for the term, on one page.
@@ -44,15 +44,15 @@ export function FinanceDashboard() {
     return (
         <FinanceShell title={t('finance.dashboard.title')} subtitle={t('finance.dashboard.subtitle')}>
             <div className="portal-stat-grid mb-1-5">
-                <StatCard icon="savings" colorClass="success"
+                <StatCard loading={loading} icon="savings" colorClass="success"
                     value={loading ? '-' : <Money value={report?.income_total} />}
                     label={t('finance.dashboard.moneyIn')} />
-                <StatCard icon="shopping_bag"
+                <StatCard loading={loading} icon="shopping_bag"
                     value={loading ? '-' : <Money value={report?.expenses} />}
                     label={t('finance.dashboard.moneyOut')}
                     trend={Number(report?.committed) > 0
                         ? t('finance.dashboard.committed', { amount: formatAmount(report.committed) }) : undefined} />
-                <StatCard icon="account_balance" colorClass={net < 0 ? 'red' : 'info'}
+                <StatCard loading={loading} icon="account_balance" colorClass={net < 0 ? 'red' : 'info'}
                     value={loading ? '-' : <Money value={report?.net} />}
                     label={net < 0 ? t('finance.dashboard.deficit') : t('finance.dashboard.surplus')} />
                 <StatCard icon="account_balance_wallet"
@@ -99,7 +99,7 @@ export function FinanceDashboard() {
             <div className="fin-dash-grid mb-1-5">
                 <ListSection icon="savings" title={t('finance.dashboard.moneyIn')}
                     count={report ? <Money value={report.income_total} /> : null}>
-                    {loading ? <SkeletonList items={3} />
+                    {loading ? <SkeletonRowList items={3} iconClassName="" />
                         : !report?.income?.length ? (
                             <EmptyState icon="savings" title={t('finance.dashboard.nothingIn')}
                                 description={t('finance.dashboard.nothingInDesc')} />
@@ -133,7 +133,7 @@ export function FinanceDashboard() {
 
                 <ListSection icon="shopping_bag" title={t('finance.dashboard.moneyOut')}
                     count={report ? <Money value={report.expenses} /> : null}>
-                    {loading ? <SkeletonList items={3} />
+                    {loading ? <SkeletonRowList items={3} iconClassName="" />
                         : !report?.expenditure?.length ? (
                             <EmptyState icon="shopping_bag" title={t('finance.dashboard.nothingOut')}
                                 description={t('finance.dashboard.nothingOutDesc')} />
@@ -158,7 +158,7 @@ export function FinanceDashboard() {
             <div className="fin-dash-grid">
                 <ListSection icon="groups" title={t('finance.dashboard.byClass')}>
                     {loading ? (
-                        <SkeletonList items={3} />
+                        <SkeletonRowList items={3} iconClassName="" />
                     ) : !data?.by_class?.length ? (
                         <EmptyState icon="groups" title={t('finance.dashboard.nothingBilled')}
                             description={t('finance.dashboard.nothingBilledDesc')} />
@@ -188,7 +188,7 @@ export function FinanceDashboard() {
 
                 <ListSection icon="receipt" title={t('finance.dashboard.recentPayments')}>
                     {loading ? (
-                        <SkeletonList items={3} />
+                        <SkeletonRowList items={3} iconClassName="" />
                     ) : !data?.recent_payments?.length ? (
                         <EmptyState icon="payments" title={t('finance.dashboard.noPayments')}
                             description={t('finance.dashboard.noPaymentsDesc')} />

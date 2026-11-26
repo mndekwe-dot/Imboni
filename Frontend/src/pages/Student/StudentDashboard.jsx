@@ -16,7 +16,7 @@ import '../../styles/student.css'
 import { WelcomeBanner } from '../../components/layout/WelcomeBanner'
 import { useToast } from '../../context/ToastContext'
 import { partialLoad } from '../../utils/errors'
-import { SkeletonCards } from '../../components/ui/Skeleton'
+import { SkeletonFramedTable, SkeletonLine } from '../../components/ui/Skeleton'
 
 function formatTime(timeStr) {
     if (!timeStr) return ''
@@ -114,6 +114,68 @@ function GradeRow({ subject, grade, final_score, term }) {
     )
 }
 
+
+/* The dashboard's lower half while it loads, drawn from its own parts: the two
+   panels with their real titles and buttons, schedule slots and assignment rows
+   with bars for the words, and the grades table under its real headings. The
+   loaded half replaces it whole, so nothing already on screen is pushed. */
+function DashboardBodySkeleton() {
+    const { t } = useTranslation()
+    const rows = n => Array.from({ length: n }, (_, i) => i)
+    return (
+        <>
+            <span className="sr-only" role="status" aria-live="polite">{t('common.loading')}</span>
+            <div className="dashboard-two-col" aria-hidden="true">
+                <div className="today-schedule-card">
+                    <div className="section-card-header">
+                        <h3><span className="material-symbols-rounded">schedule</span> {t('student.dashboard.todaySchedule')}</h3>
+                        <span className="btn btn-outline btn-sm">{t('student.dashboard.fullTimetable')}</span>
+                    </div>
+                    <div className="section-card-body">
+                        {rows(4).map(i => (
+                            <div key={i} className="schedule-slot">
+                                <span className="schedule-time"><SkeletonLine width="2.5rem" /></span>
+                                <span className="schedule-dot"></span>
+                                <div className="schedule-info">
+                                    <div className="schedule-subject"><SkeletonLine width={`${50 + (i % 3) * 12}%`} /></div>
+                                    <div className="schedule-room"><SkeletonLine width="40%" /></div>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+                <div className="upcoming-assignments-card">
+                    <div className="section-card-header">
+                        <h3><span className="material-symbols-rounded">assignment</span> {t('student.dashboard.upcomingAssignments')}</h3>
+                        <span className="btn btn-outline btn-sm">{t('common.viewAll')}</span>
+                    </div>
+                    {rows(4).map(i => (
+                        <div key={i} className="assign-item">
+                            <span className="assign-subject-dot"></span>
+                            <div className="assign-info">
+                                <div className="assign-title"><SkeletonLine width={`${55 + (i % 2) * 15}%`} /></div>
+                                <div className="assign-subject"><SkeletonLine width="35%" /></div>
+                            </div>
+                            <span className="assign-due"><SkeletonLine width="3.5rem" /></span>
+                        </div>
+                    ))}
+                </div>
+            </div>
+            <div className="card mb-1-5" aria-hidden="true">
+                <div className="card-header">
+                    <h3 className="card-title">{t('student.dashboard.recentGrades')}</h3>
+                    <span className="btn btn-outline btn-sm">{t('student.dashboard.fullReport')}</span>
+                </div>
+                <div className="card-content">
+                    <SkeletonFramedTable quiet wrapClassName="table-responsive" rows={3} headers={[
+                        t('common.subject'), t('common.term'), t('common.score'), t('common.grade'),
+                    ]} />
+                </div>
+            </div>
+        </>
+    )
+}
+
 export function StudentDashboard() {
     const toast = useToast()
     const { t } = useTranslation()
@@ -151,9 +213,9 @@ export function StudentDashboard() {
 
     const statCards = [
         { icon: 'fact_check', value: loading ? '-' : `${stats.attendance_percentage ?? '-'}%`, label: t('student.dashboard.attendance'), trend: t('student.dashboard.thisTerm'),     trendClass: 'positive', colorClass: 'success' },
-        { icon: 'shield',     value: loading ? '-' : (stats.conduct_grade || '-'),              label: t('student.dashboard.conductGrade'), trend: t('student.dashboard.currentTerm'),  trendClass: '',         colorClass: 'info'    },
-        { icon: 'assignment', value: loading ? '-' : (stats.pending_assignments ?? '-'),         label: t('student.dashboard.pendingAssignments'), trend: t('student.dashboard.dueUpcoming'),  trendClass: 'negative', colorClass: 'warning' },
-        { icon: 'grade',      value: loading ? '-' : (stats.recent_grade || '-'),               label: t('student.dashboard.latestGrade'), trend: t('student.dashboard.mostRecent'),   trendClass: 'positive', colorClass: ''        },
+        { loading, icon: 'shield',     value: loading ? '-' : (stats.conduct_grade || '-'),              label: t('student.dashboard.conductGrade'), trend: t('student.dashboard.currentTerm'),  trendClass: '',         colorClass: 'info'    },
+        { loading, icon: 'assignment', value: loading ? '-' : (stats.pending_assignments ?? '-'),         label: t('student.dashboard.pendingAssignments'), trend: t('student.dashboard.dueUpcoming'),  trendClass: 'negative', colorClass: 'warning' },
+        { loading, icon: 'grade',      value: loading ? '-' : (stats.recent_grade || '-'),               label: t('student.dashboard.latestGrade'), trend: t('student.dashboard.mostRecent'),   trendClass: 'positive', colorClass: ''        },
     ]
 
     const today = formatDateWithWeekday()
@@ -189,7 +251,7 @@ export function StudentDashboard() {
 
                         {/* Stats Grid */}
                         <div className="portal-stat-grid">
-                            {statCards.map((s, i) => <StatCard key={i} {...s} />)}
+                            {statCards.map((s, i) => <StatCard key={i} {...s} loading={loading} />)}
                         </div>
 
                         {/* Everything below the stats comes from the one dashboard
@@ -199,7 +261,7 @@ export function StudentDashboard() {
                             skeleton for the whole region, replaced whole, moves
                             nothing that is already on screen. */}
                         {loading ? (
-                            <SkeletonCards count={2} lines={4} />
+                            <DashboardBodySkeleton />
                         ) : <>
                         {/* Two-column layout */}
                         <div className="dashboard-two-col">

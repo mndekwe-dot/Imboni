@@ -63,11 +63,11 @@ export function FinanceIncome() {
             )}
 
             <div className="portal-stat-grid mb-1-5">
-                <StatCard icon="add_card" value={loading ? '-' : <Money value={income.total} />}
+                <StatCard loading={loading} icon="add_card" value={loading ? '-' : <Money value={income.total} />}
                     label={t('finance.income.thisTerm')} colorClass="success" />
-                <StatCard icon="receipt" value={loading ? '-' : rows.length}
+                <StatCard loading={loading} icon="receipt" value={loading ? '-' : rows.length}
                     label={t('finance.income.entries')} />
-                <StatCard icon="category" value={loading ? '-' : sources}
+                <StatCard loading={loading} icon="category" value={loading ? '-' : sources}
                     label={t('finance.income.sources')} colorClass="info" />
             </div>
 

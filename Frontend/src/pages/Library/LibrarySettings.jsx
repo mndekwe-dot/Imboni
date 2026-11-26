@@ -6,7 +6,7 @@ import { useToast } from '../../context/ToastContext'
 import { errorMessage } from '../../utils/errors'
 import { getLibrarySettings, saveLibrarySettings } from '../../api/library'
 import { LibraryShell } from './LibraryShell'
-import { SkeletonList } from '../../components/ui/Skeleton'
+import { SkeletonFormGrid } from '../../components/ui/Skeleton'
 
 /**
  * The library's own rules.
@@ -59,7 +59,7 @@ export function LibrarySettings() {
         <LibraryShell title={t('library.settings.title')} subtitle={t('library.settings.subtitle')}>
             <ListSection icon="settings" title={t('library.settings.rules')}>
                 {loading || !form ? (
-                    <SkeletonList items={3} />
+                    <SkeletonFormGrid fields={FIELDS.length} className="lib-form-grid" />
                 ) : (
                     <>
                         <div className="lib-form-grid">

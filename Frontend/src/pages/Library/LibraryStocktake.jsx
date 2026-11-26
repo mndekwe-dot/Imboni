@@ -18,7 +18,7 @@ import { formatDate } from '../../utils/date'
 import { LibraryShell } from './LibraryShell'
 import { pill } from '../../utils/tone'
 import { formatAmount } from '../Finance/FinanceShell'
-import { SkeletonList } from '../../components/ui/Skeleton'
+import { SkeletonFigureStrip, SkeletonRowList, SkeletonTable } from '../../components/ui/Skeleton'
 
 /**
  * Counting the shelves against the catalogue.
@@ -79,9 +79,9 @@ export function LibraryStocktake() {
             )}
 
             <div className="portal-stat-grid mb-1-5">
-                <StatCard icon="inventory" value={loading ? '-' : open.length}
+                <StatCard loading={loading} icon="inventory" value={loading ? '-' : open.length}
                     label={t('library.stocktake.inProgress')} colorClass="info" />
-                <StatCard icon="report" value={loading ? '-' : missing.length}
+                <StatCard loading={loading} icon="report" value={loading ? '-' : missing.length}
                     label={t('library.stocktake.lostOrDamaged')}
                     colorClass={missing.length ? 'warning' : ''} />
             </div>
@@ -98,7 +98,7 @@ export function LibraryStocktake() {
 
             <ListSection icon="inventory" title={t('library.stocktake.counts')}
                 count={loading ? null : counts.length}>
-                {loading ? <SkeletonList items={3} />
+                {loading ? <SkeletonRowList items={3} figure={false} />
                     : counts.length === 0 ? (
                         <EmptyState icon="inventory" title={t('library.stocktake.none')}
                             description={t('library.stocktake.noneDesc')}
@@ -316,7 +316,10 @@ function CountModal({ id, onClose, onChanged }) {
     return (
         <Modal onClose={onClose} title={data?.stocktake?.name || t('library.stocktake.title')}
             size="lg">
-            {!data ? <SkeletonList items={3} /> : (
+            {!data ? <>
+                <SkeletonFigureStrip count={4} />
+                <SkeletonTable rows={4} cols={4} />
+            </> : (
                 <>
                     <div className="figure-strip">
                         <div>

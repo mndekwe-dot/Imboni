@@ -13,7 +13,6 @@ import { formatDate } from '../../utils/date'
 import { getFees } from '../../api/finance'
 import { Money, categoryName } from './FinanceShell'
 import { badge } from '../../utils/tone'
-import { SkeletonList } from '../../components/ui/Skeleton'
 
 const FILTERS = ['all', 'outstanding', 'overdue', 'cleared']
 
@@ -88,6 +87,7 @@ export function ChargesPanel() {
             </div>
 
             <DataTable
+                loading={loading}
                 title={t(`finance.fees.filter.${status}`)}
                 data={visible}
                 columns={[t('common.student'), t('finance.fields.category'),
@@ -123,7 +123,6 @@ export function ChargesPanel() {
                     </tr>
                 )}
             />
-            {loading && <SkeletonList items={3} />}
         </>
     )
 }

@@ -16,7 +16,7 @@ import {
     previewStructure, searchStudents, updateFeeCategory, updateFeeDiscount, updateFeeStructure,
 } from '../../api/finance'
 import { Money, categoryName, formatAmount } from './FinanceShell'
-import { SkeletonList } from '../../components/ui/Skeleton'
+import { SkeletonFramedTable, SkeletonRowList } from '../../components/ui/Skeleton'
 
 const BOARDING = ['all', 'boarders', 'day']
 const INTAKE = ['all', 'new', 'returning']
@@ -156,7 +156,7 @@ export function FeeSetupPanel() {
                 title={current ? t('finance.structure.linesFor', { term: current.name }) : t('finance.structure.title')}
                 count={loading ? null : t('finance.structureCount', { count: lines.length })}>
                 {loading ? (
-                    <SkeletonList items={3} />
+                    <SkeletonRowList items={3} iconClassName="" figure={false} />
                 ) : lines.length === 0 ? (
                     <EmptyState icon="price_change" title={t('finance.structure.empty')}
                         description={t('finance.structure.emptyDesc')}
@@ -485,7 +485,9 @@ function LinePreviewModal({ line, onClose }) {
         <Modal title={line.name || categoryName(t, line.category, line.category_name)} icon="groups" size="wide" onClose={onClose}
             footer={<button className="btn btn-outline" onClick={onClose}>{t('common.close')}</button>}>
             {!data ? (
-                <SkeletonList items={3} />
+                <SkeletonFramedTable rows={4} headers={[
+                    t('common.student'), t('finance.structure.why'), t('finance.fields.amount'),
+                ]} />
             ) : (
                 <>
                     <p className="u-sm mb-1">

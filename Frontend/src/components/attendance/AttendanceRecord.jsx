@@ -13,7 +13,7 @@ import { useToast } from '../../context/ToastContext'
 import { errorMessage } from '../../utils/errors'
 import { formatDate, formatWeekday, weekdayShortNames } from '../../utils/date'
 import '../../styles/timetable.css'
-import { SkeletonList } from '../ui/Skeleton'
+import { SkeletonRows } from '../ui/Skeleton'
 import '../../styles/tables.css'
 
 /**
@@ -199,9 +199,9 @@ export function AttendanceRecord({ stats, loading = false, loadMonth }) {
                         <h3 className="att-records-title">{t('attendance.recordsShown')}</h3>
                         <span className="att-records-summary">{t('attendance.summary', counts)}</span>
                     </div>
-                    {busy ? (
-                        <SkeletonList items={3} />
-                    ) : records.length === 0 ? (
+                    {/* While loading: the real table, header and all, with skeleton
+                        rows -- the shape that is coming, not a generic list. */}
+                    {!busy && records.length === 0 ? (
                         <p className="empty-note">
                             {t(view === 'month' ? 'attendance.noRecordsMonth' : 'attendance.noRecordsWeek')}
                         </p>
@@ -217,7 +217,7 @@ export function AttendanceRecord({ stats, loading = false, loadMonth }) {
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    {records.map(r => (
+                                    {busy ? <SkeletonRows rows={5} cols={4} /> : records.map(r => (
                                         <tr key={r.iso}>
                                             <td>{formatDate(r.date)}</td>
                                             <td>{formatWeekday(r.date)}</td>

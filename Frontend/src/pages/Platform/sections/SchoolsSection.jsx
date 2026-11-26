@@ -7,7 +7,7 @@ import { useToast } from '../../../context/ToastContext'
 import { errorMessage } from '../../../utils/errors'
 import { SchoolOverviewModal } from './SchoolOverviewModal'
 import { confirmDialog } from '../../../utils/confirm'
-import { SkeletonTable } from '../../../components/ui/Skeleton'
+import { SkeletonRows } from '../../../components/ui/Skeleton'
 
 const STATUS_CLASS = {
     active:    'ok',
@@ -79,9 +79,7 @@ export function SchoolsSection() {
                     </button>
                 </div>
 
-                {loading ? (
-                    <SkeletonTable rows={5} cols={5} label={t('platform.schools.loading')} />
-                ) : schools.length === 0 ? (
+                {!loading && schools.length === 0 ? (
                     <p className="platform-muted"><Trans i18nKey="platform.schools.empty" components={{ code: <code /> }} /></p>
                 ) : (
                     <div className="data-table-wrap">
@@ -95,7 +93,7 @@ export function SchoolsSection() {
                                 </tr>
                             </thead>
                             <tbody>
-                                {schools.map(s => {
+                                {loading ? <SkeletonRows rows={5} cols={7} /> : schools.map(s => {
                                     const stopped = s.status === 'suspended'
                                     const restricted = s.status === 'read_only'
                                     const busy = busyId === s.id

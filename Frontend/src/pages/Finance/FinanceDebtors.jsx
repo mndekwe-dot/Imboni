@@ -16,7 +16,7 @@ import { getDebtors, getStudentFinance, saveStudentAccount } from '../../api/fin
 import { Money, formatAmount, categoryName } from './FinanceShell'
 import { badge } from '../../utils/tone'
 import { RemindersModal } from './FinanceReminders'
-import { SkeletonList, SkeletonTitle } from '../../components/ui/Skeleton'
+import { SkeletonFigureStrip, SkeletonRowList, SkeletonTable, SkeletonTitle } from '../../components/ui/Skeleton'
 
 /** Who owes what, worst first — the list the office actually works from. */
 export function DebtorsPanel() {
@@ -70,12 +70,12 @@ export function DebtorsPanel() {
                 onChange={setKlass} disabled={loading} />
 
             <div className="portal-stat-grid mb-1-5">
-                <StatCard icon="groups" value={loading ? '-' : visible.length}
+                <StatCard loading={loading} icon="groups" value={loading ? '-' : visible.length}
                     label={t('finance.debtors.families')} colorClass="info" />
-                <StatCard icon="account_balance_wallet"
+                <StatCard loading={loading} icon="account_balance_wallet"
                     value={loading ? '-' : <Money value={totalOwed} />}
                     label={t('finance.stats.outstanding')} colorClass="warning" />
-                <StatCard icon="event_busy"
+                <StatCard loading={loading} icon="event_busy"
                     value={loading ? '-' : <Money value={totalOverdue} />}
                     label={t('finance.fields.overdue')}
                     colorClass={totalOverdue > 0 ? 'warning' : ''} />
@@ -103,7 +103,7 @@ export function DebtorsPanel() {
                 count={loading ? null : t('finance.familyCount', { count: visible.length })}
             >
                 {loading ? (
-                    <SkeletonList items={3} />
+                    <SkeletonRowList items={3} avatar />
                 ) : visible.length === 0 ? (
                     <EmptyState
                         icon={search ? 'search_off' : 'task_alt'}
@@ -195,7 +195,7 @@ function StudentAccountModal({ id, onClose, onSaved }) {
                 </>
             }
         >
-            {!data ? <SkeletonList items={3} /> : (
+            {!data ? <><SkeletonFigureStrip count={3} /><SkeletonTable rows={4} cols={4} /></> : (
                 <>
                     <div className="figure-strip">
                         <div>

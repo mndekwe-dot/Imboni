@@ -7,7 +7,7 @@ import {
 } from '../../../api/platform'
 import { useToast } from '../../../context/ToastContext'
 import { errorMessage } from '../../../utils/errors'
-import { SkeletonList } from '../../../components/ui/Skeleton'
+import { SkeletonRows } from '../../../components/ui/Skeleton'
 
 const money = (v, c) => `${c || 'USD'} ${Number(v || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}`
 const today = () => new Date().toISOString().slice(0, 10)
@@ -130,9 +130,7 @@ export function ContractsSection() {
                     </Modal>
                 )}
 
-                {loading ? (
-                    <SkeletonList items={3} />
-                ) : items.length === 0 ? (
+                {!loading && items.length === 0 ? (
                     <p className="platform-muted">{p('empty')}</p>
                 ) : (
                     <div className="data-table-wrap">
@@ -144,7 +142,7 @@ export function ContractsSection() {
                                 </tr>
                             </thead>
                             <tbody>
-                                {items.map(c => (
+                                {loading ? <SkeletonRows rows={5} cols={7} /> : items.map(c => (
                                     <tr key={c.id}>
                                         <td className="platform-strong">{c.school_name}</td>
                                         <td>{c.title}<div className="platform-muted pf-subtle pf-capitalize">{t(`platform.common.plan.${c.plan}`, { defaultValue: c.plan })} · {t(`platform.common.interval.${c.billing_interval}`, { defaultValue: c.billing_interval })}</div></td>

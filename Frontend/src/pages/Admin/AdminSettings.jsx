@@ -27,7 +27,6 @@ import '../../styles/components.css'
 import '../../styles/admin.css'
 import '../../styles/dos.css'
 import '../../styles/discipline.css'
-import { SkeletonCards } from '../../components/ui/Skeleton'
 
 // ── Nav items ─────────────────────────────────────────────────────────────────
 
@@ -189,7 +188,28 @@ function SchoolInfoSection() {
         finally { setSaving(false) }
     }
 
-    if (settingsLoading) return <SkeletonCards count={2} lines={5} label={t('common.loading')} />
+    // The form's own blocks under their real titles and descriptions, with the
+    // inputs as placeholders: what loads is the values, not the form.
+    if (settingsLoading) return (
+        <div className="u-flex u-col u-gap-125">
+            <span className="sr-only" role="status" aria-live="polite">{t('common.loading')}</span>
+            {[
+                ['admin.settings.schoolName', 'admin.settings.schoolNameDesc'],
+                ['admin.settings.contactEmail', 'admin.settings.contactEmailDesc'],
+                ['admin.settings.contactPhone', 'admin.settings.contactPhoneDesc'],
+                ['settings.currency', 'settings.currencyDesc'],
+                ['settings.timezone', 'settings.timezoneDesc'],
+            ].map(([title, desc]) => (
+                <div key={title} className="settings-block" aria-hidden="true">
+                    <div className="settings-block-label">
+                        <p className="settings-block-title">{t(title)}</p>
+                        <p className="settings-block-desc">{t(desc)}</p>
+                    </div>
+                    <div className="settings-block-input-row"><div className="form-input skel-input flex-1" /></div>
+                </div>
+            ))}
+        </div>
+    )
 
     return (
         <div className="u-flex u-col u-gap-125">

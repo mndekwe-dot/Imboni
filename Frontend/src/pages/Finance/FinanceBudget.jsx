@@ -14,7 +14,7 @@ import { useToast } from '../../context/ToastContext'
 import { errorMessage } from '../../utils/errors'
 import { Money, formatAmount } from './FinanceShell'
 import { pill } from '../../utils/tone'
-import { SkeletonList } from '../../components/ui/Skeleton'
+import { SkeletonRowList } from '../../components/ui/Skeleton'
 
 /**
  * What the school planned to spend, against what it actually has.
@@ -88,17 +88,17 @@ export function BudgetPanel() {
             )}
 
             <div className="portal-stat-grid mb-1-5">
-                <StatCard icon="request_quote"
+                <StatCard loading={loading} icon="request_quote"
                     value={loading ? '-' : <Money value={report?.planned_total} />}
                     label={t('finance.budget.planned')} colorClass="info" />
-                <StatCard icon="shopping_bag"
+                <StatCard loading={loading} icon="shopping_bag"
                     value={loading ? '-' : <Money value={report?.actual_total} />}
                     label={t('finance.budget.actual')} />
-                <StatCard icon="balance"
+                <StatCard loading={loading} icon="balance"
                     value={loading ? '-' : <Money value={report?.variance_total} />}
                     label={t('finance.budget.variance')}
                     colorClass={Number(report?.variance_total) < 0 ? 'warning' : ''} />
-                <StatCard icon="warning" value={loading ? '-' : overspent.length}
+                <StatCard loading={loading} icon="warning" value={loading ? '-' : overspent.length}
                     label={t('finance.budget.overCategories')}
                     colorClass={overspent.length ? 'warning' : ''} />
             </div>
@@ -140,7 +140,7 @@ export function BudgetPanel() {
                         {t('finance.budget.setLine')}
                     </button>
                 )}>
-                {loading ? <SkeletonList items={3} />
+                {loading ? <SkeletonRowList items={3} iconClassName="" figure={false} />
                     : !budget ? (
                         <EmptyState icon="request_quote" title={t('finance.budget.none')}
                             description={t('finance.budget.noneDesc')}

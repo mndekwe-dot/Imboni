@@ -20,7 +20,7 @@ import { Modal } from '../../components/ui/Modal'
 import { formatAmount } from '../Finance/FinanceShell'
 import { LibraryShell } from './LibraryShell'
 import { ClassSetsPanel } from './LibraryClassSets'
-import { SkeletonList } from '../../components/ui/Skeleton'
+import { SkeletonRowList } from '../../components/ui/Skeleton'
 
 const LOAN_FILTERS = ['open', 'overdue', 'returned']
 
@@ -170,7 +170,7 @@ export function LibraryCirculation() {
                         count={loading ? null : t('library.loanCount', { count: loans.length })}
                     >
                         {loading ? (
-                            <SkeletonList items={3} />
+                            <SkeletonRowList items={3} listClassName="lib-loan-list" itemClassName="lib-loan-row" iconClassName="lib-loan-icon" mainClassName="lib-loan-main" />
                         ) : loans.length === 0 ? (
                             <EmptyState
                                 icon="task_alt"

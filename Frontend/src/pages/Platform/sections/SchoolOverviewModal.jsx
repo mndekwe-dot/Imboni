@@ -5,7 +5,7 @@ import { getSchoolOverview, suspendSchool, reactivateSchool, setSchoolModules, o
 import { useToast } from '../../../context/ToastContext'
 import { errorMessage } from '../../../utils/errors'
 import { StatusChip } from './SchoolsSection'
-import { SkeletonList } from '../../../components/ui/Skeleton'
+import { PfGridSkeleton } from './PlatformSkeletons'
 
 const money = (v, c) => `${c || 'USD'} ${Number(v || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}`
 const num = v => (v === null || v === undefined ? '-' : v)
@@ -87,7 +87,7 @@ export function SchoolOverviewModal({ schoolId, onClose, onStatusChange }) {
     return (
         <Modal title={s?.name || m('fallbackTitle')} icon="apartment" onClose={onClose} size="lg">
             {loading || !s ? (
-                <SkeletonList items={3} />
+                <PfGridSkeleton fields={6} />
             ) : (
                 <>
                     <div className="pf-row pf-mb">

@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Modal } from '../../components/ui/Modal'
 import { useToast } from '../../context/ToastContext'
-import { SkeletonTable } from '../../components/ui/Skeleton'
+import { SkeletonTitledCards } from '../../components/ui/Skeleton'
 import {
     getTerms, getDiningSittings, createDiningSitting, updateDiningSitting,
     deleteDiningSitting, getDiningPlan, generateDiningPlan, commitDiningPlan,
@@ -297,7 +297,7 @@ export function DiningPlannerTab() {
         catch { toast.error(t('dos.dining.deleteSittingFailed')) }
     }
 
-    if (loading) return <SkeletonTable rows={6} cols={4} />
+    if (loading) return <SkeletonTitledCards titles={[t('dos.dining.sittings'), t('dos.dining.planTitle')]} />
 
     const byMeal = plan.reduce((acc, r) => {
         (acc[r.meal] = acc[r.meal] || []).push(r)

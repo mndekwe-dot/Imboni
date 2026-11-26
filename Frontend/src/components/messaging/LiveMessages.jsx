@@ -3,8 +3,8 @@ import { useSearchParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { Sidebar } from '../layout/Sidebar'
 import { DashboardHeader } from '../layout/DashboardHeader'
-import { ConversationItem } from './ConversationItem'
-import { ChatBubble } from './ChatBubble'
+import { ConversationItem, ConversationListSkeleton } from './ConversationItem'
+import { ChatBubble, ThreadSkeleton } from './ChatBubble'
 import { formatDateShort, formatTime } from '../../utils/date'
 import {
     getConversations, getMessages, sendMessage,
@@ -14,7 +14,6 @@ import '../../styles/layout.css'
 import '../../styles/components.css'
 import '../../styles/pages.css'
 import { ModalOverlay } from '../ui/ModalOverlay'
-import { SkeletonList } from '../../components/ui/Skeleton'
 
 const POLL_MS = 20000
 
@@ -275,7 +274,7 @@ export function LiveMessages({
 
                                 <div className="conv-list">
                                     {loadingConvs ? (
-                                        <SkeletonList items={5} flush label={t('common.loading')} />
+                                        <ConversationListSkeleton label={t('common.loading')} />
                                     ) : conversations.length === 0 ? (
                                         <p className="lm-note">
                                             {t('messaging.noConversations')}
@@ -334,7 +333,7 @@ export function LiveMessages({
 
                                             <div className="thread-body" ref={threadBodyRef}>
                                                 {loadingThread && messages.length === 0 ? (
-                                                    <SkeletonList items={3} flush label={t('common.loading')} />
+                                                    <ThreadSkeleton label={t('common.loading')} />
                                                 ) : messages.length === 0 ? (
                                                     <p className="lm-thread-note">{t('messaging.noMessages')}</p>
                                                 ) : messages.map(m => (

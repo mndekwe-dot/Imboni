@@ -8,7 +8,7 @@ import {
 import { useToast } from '../../../context/ToastContext'
 import { errorMessage } from '../../../utils/errors'
 import { formatDate } from '../../../utils/date'
-import { SkeletonList } from '../../../components/ui/Skeleton'
+import { SkeletonRows } from '../../../components/ui/Skeleton'
 
 const STATUS_CLS = { pending: 'warn', approved: 'info', rejected: 'bad', provisioned: 'ok' }
 const FILTERS = ['', 'pending', 'approved', 'provisioned', 'rejected']
@@ -153,9 +153,7 @@ export function ApplicationsSection() {
                     </select>
                 </div>
 
-                {loading ? (
-                    <SkeletonList items={3} />
-                ) : apps.length === 0 ? (
+                {!loading && apps.length === 0 ? (
                     <p className="platform-muted"><Trans i18nKey="platform.applications.empty" components={{ code: <code /> }} /></p>
                 ) : (
                     <div className="data-table-wrap">
@@ -169,7 +167,7 @@ export function ApplicationsSection() {
                                 </tr>
                             </thead>
                             <tbody>
-                                {apps.map(a => (
+                                {loading ? <SkeletonRows rows={5} cols={6} /> : apps.map(a => (
                                     <tr key={a.id}>
                                         <td className="platform-strong">{a.school_name}</td>
                                         <td className="platform-muted">{a.desired_subdomain}</td>

@@ -4,6 +4,7 @@ import { FilterBar } from '../ui/FilterBar'
 import { EmptyState } from '../ui/EmptyState'
 import { SearchBar } from '../ui/SearchBar'
 import { formatDate } from '../../utils/date'
+import { SkeletonLine } from '../ui/Skeleton'
 import '../../styles/components.css'
 
 const ICON = { video: 'smart_display', link: 'link' }
@@ -119,6 +120,37 @@ export function ClassMaterials({ materials }) {
             {shown.length === 0
                 ? <p className="u-pad u-muted">{t('materials.noMatches')}</p>
                 : <MaterialList materials={shown} />}
+        </>
+    )
+}
+
+/**
+ * Class materials while they load: the real search field, then a subject card
+ * with the real `.material-list` rows -- icon, title, caption -- holding bars
+ * for the words. The loaded list replaces it, so nothing on screen is pushed.
+ */
+export function ClassMaterialsSkeleton({ rows = 3, search = true }) {
+    const { t } = useTranslation()
+    return (
+        <>
+            <span className="sr-only" role="status" aria-live="polite">{t('common.loading')}</span>
+            {search && <SearchBar value="" onChange={() => {}} placeholder={t('materials.searchPlaceholder')} />}
+            <section className="card" aria-hidden="true">
+                <div className="card-header">
+                    <h2 className="card-title"><SkeletonLine width="8rem" /></h2>
+                </div>
+                <ul className="material-list">
+                    {Array.from({ length: rows }, (_, i) => (
+                        <li key={i} className="material-row">
+                            <span className="material-symbols-rounded material-icon">description</span>
+                            <div className="material-body">
+                                <span className="material-title"><SkeletonLine width={`${40 + (i % 3) * 15}%`} /></span>
+                                <p className="u-sm u-muted"><SkeletonLine width="10rem" /></p>
+                            </div>
+                        </li>
+                    ))}
+                </ul>
+            </section>
         </>
     )
 }

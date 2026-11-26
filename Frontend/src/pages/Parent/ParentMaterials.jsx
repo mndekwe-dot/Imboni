@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Sidebar } from '../../components/layout/Sidebar'
 import { DashboardHeader } from '../../components/layout/DashboardHeader'
 import { DashboardContent } from '../../components/layout/DashboardContent'
-import { ClassMaterials } from '../../components/materials/MaterialList'
+import { ClassMaterials, ClassMaterialsSkeleton } from '../../components/materials/MaterialList'
 import { useNotifications } from '../../hooks/useNotifications'
 import { useSessionUser } from '../../hooks/useSessionUser'
 import { useToast } from '../../context/ToastContext'
@@ -14,7 +14,6 @@ import { parentNavItems, parentSecondaryItems } from './parentNav'
 import '../../styles/layout.css'
 import '../../styles/components.css'
 import '../../styles/parent.css'
-import { SkeletonList } from '../../components/ui/Skeleton'
 
 /** What each child's teachers have shared this term, so it can be revised at home. */
 export function ParentMaterials() {
@@ -70,7 +69,7 @@ export function ParentMaterials() {
                     />
                     <DashboardContent>
                         {loading ? (
-                            <SkeletonList items={3} />
+                            <ClassMaterialsSkeleton />
                         ) : children.length === 0 ? (
                             <p className="u-pad u-muted">{t('materials.noChildren')}</p>
                         ) : (
@@ -91,7 +90,7 @@ export function ParentMaterials() {
                                     </div>
                                 )}
                                 {materials === null ? (
-                                    <SkeletonList items={3} />
+                                    <ClassMaterialsSkeleton />
                                 ) : (
                                     <ClassMaterials key={child.id} materials={materials} />
                                 )}

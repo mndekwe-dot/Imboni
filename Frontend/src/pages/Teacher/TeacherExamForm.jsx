@@ -21,7 +21,7 @@ import '../../styles/layout.css'
 import '../../styles/components.css'
 import '../../styles/teacher.css'
 import { confirmDialog } from '../../utils/confirm'
-import { SkeletonList } from '../../components/ui/Skeleton'
+import { SkeletonFormGrid } from '../../components/ui/Skeleton'
 
 const EXAM_TYPES = ['midterm', 'final', 'quiz', 'mock', 'other']
 
@@ -202,7 +202,11 @@ export function TeacherExamForm() {
                     />
                     <DashboardContent>
                         {loading ? (
-                            <SkeletonList items={3} />
+                            /* The form's own cards: labelled fields where the inputs go. */
+                            <>
+                                <div className="card u-mb" aria-hidden="true"><div className="card-content"><SkeletonFormGrid fields={2} /></div></div>
+                                <div className="card u-mb"><div className="card-content"><SkeletonFormGrid fields={6} /></div></div>
+                            </>
                         ) : loadError ? (
                             <p className="form-error">{loadError}</p>
                         ) : (

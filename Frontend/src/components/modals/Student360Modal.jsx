@@ -6,7 +6,7 @@ import { useToast } from '../../context/ToastContext'
 import { errorMessage } from '../../utils/errors'
 import { formatDateTime } from '../../utils/date'
 import '../../styles/components.css'
-import { SkeletonList } from '../ui/Skeleton'
+import { SkeletonLine } from '../ui/Skeleton'
 
 function Panel({ icon, title, children }) {
     return (
@@ -62,7 +62,26 @@ export function Student360Modal({ studentId, onClose }) {
     return (
         <Modal title={data ? data.name : t('common.student360.title')} icon="person" onClose={onClose} size="wide">
             {!data ? (
-                <SkeletonList items={3} />
+                /* The three panels under their real titles, each with its two
+                   headline figures as bars. */
+                <div className="u-stack-1">
+                    <span className="sr-only" role="status" aria-live="polite">{t('common.loading')}</span>
+                    <p className="u-muted u-sm" aria-hidden="true"><SkeletonLine width="12rem" /></p>
+                    {[['school', 'academics'], ['fact_check', 'attendance'], ['gavel', 'discipline']].map(([icon, key]) => (
+                        <div key={key} aria-hidden="true">
+                            <Panel icon={icon} title={t(`common.student360.${key}`)}>
+                                <div className="u-row">
+                                    {[0, 1].map(i => (
+                                        <div key={i}>
+                                            <div className="u-strong"><SkeletonLine width="2.5rem" /></div>
+                                            <div className="u-muted u-sm"><SkeletonLine width="4rem" /></div>
+                                        </div>
+                                    ))}
+                                </div>
+                            </Panel>
+                        </div>
+                    ))}
+                </div>
             ) : (
                 <div className="u-stack-1">
                     <p className="u-muted u-sm">

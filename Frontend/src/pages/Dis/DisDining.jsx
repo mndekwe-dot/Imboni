@@ -269,7 +269,7 @@ export function DisDining() {
 
                         <div className="portal-stat-grid">
                             {stats.map((s, i) => (
-                                <StatCard key={i} icon={s.icon} value={loading ? '-' : s.value} label={s.label} colorClass={s.iconClass} />
+                                <StatCard loading={loading} key={i} icon={s.icon} value={loading ? '-' : s.value} label={s.label} colorClass={s.iconClass} />
                             ))}
                         </div>
 

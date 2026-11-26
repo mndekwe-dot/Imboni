@@ -20,7 +20,6 @@ import { Modal } from '../../components/ui/Modal'
 import { classLabel as formatClass, sectionsFromClasses } from '../../utils/classes'
 import { useToast } from '../../context/ToastContext'
 import { errorMessage } from '../../utils/errors'
-import { SkeletonTable } from '../../components/ui/Skeleton'
 
 /* Monday to Saturday: the days the academic grid draws. */
 const ACADEMIC_DAYS = DAYS.slice(0, 6)
@@ -497,7 +496,7 @@ export function DosTimetablePanel() {
                     {!classId ? (
                         <p className="dos-tt-note">{t('dos.timetable.chooseClass')}</p>
                     ) : loading || !periods ? (
-                        <SkeletonTable rows={7} cols={6} label={t('dos.timetable.loadingTimetable')} />
+                        <Timetable loading type="academic" classId={classId} periods={periods || undefined} />
                     ) : (
                         <>
                         {/* Inside the card, drawn with the grid it explains. Above

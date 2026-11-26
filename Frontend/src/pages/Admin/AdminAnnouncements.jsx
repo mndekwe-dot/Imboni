@@ -24,7 +24,7 @@ import '../../styles/tables.css'
 import { SearchBar } from '../../components/ui/SearchBar'
 import '../../styles/announcements.css'
 import { ModalOverlay } from '../../components/ui/ModalOverlay'
-import { SkeletonCards } from '../../components/ui/Skeleton'
+import { SkeletonLine } from '../../components/ui/Skeleton'
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 
@@ -93,6 +93,30 @@ function DeleteModal({ target, onClose, onConfirm }) {
                 </div>
             </div>
         </ModalOverlay>
+    )
+}
+
+/* The list while it loads: the real `.adm-ann-card`, its fixed Edit button
+   included, with bars where the announcement's words go. */
+function AnnCardSkeleton({ count = 3, label }) {
+    const { t } = useTranslation()
+    return (
+        <>
+            <span className="sr-only" role="status" aria-live="polite">{label}</span>
+            {Array.from({ length: count }, (_, i) => (
+                <div key={i} className="adm-ann-card" aria-hidden="true">
+                    <div className="adm-ann-icon"><span className="skel skel-fill" /></div>
+                    <div className="adm-ann-body">
+                        <div className="adm-ann-meta"><span className="adm-ann-cat"><SkeletonLine width="3.5rem" /></span><span className="adm-ann-time"><SkeletonLine width="6rem" /></span></div>
+                        <h4 className="adm-ann-title"><SkeletonLine width={`${45 + (i % 3) * 12}%`} /></h4>
+                        <p className="adm-ann-text"><SkeletonLine width="100%" /><br /><SkeletonLine width="65%" /></p>
+                        <div className="adm-ann-actions">
+                            <span className="adm-btn"><span className="material-symbols-rounded">edit</span> {t('common.edit')}</span>
+                        </div>
+                    </div>
+                </div>
+            ))}
+        </>
     )
 }
 
@@ -398,10 +422,10 @@ export function AdminAnnouncements() {
     })
 
     const statCards = [
-        { icon: 'campaign',      value: loading ? '-' : publishedCount,       label: t('common.published'),          trend: t('announcements.statPublishedTrend'), colorClass: 'info'    },
-        { icon: 'draft',         value: loading ? '-' : draftCount,           label: t('announcements.tabDrafts'),   trend: t('announcements.statDraftsTrend'),    colorClass: 'warning' },
-        { icon: 'priority_high', value: loading ? '-' : urgentCount,          label: t('announcements.catUrgent'),   trend: t('announcements.statUrgentTrend'),    colorClass: ''        },
-        { icon: 'feed',          value: loading ? '-' : announcements.length, label: t('common.total'),              trend: t('announcements.statTotalTrend'),     colorClass: 'success' },
+        { loading, icon: 'campaign',      value: loading ? '-' : publishedCount,       label: t('common.published'),          trend: t('announcements.statPublishedTrend'), colorClass: 'info'    },
+        { loading, icon: 'draft',         value: loading ? '-' : draftCount,           label: t('announcements.tabDrafts'),   trend: t('announcements.statDraftsTrend'),    colorClass: 'warning' },
+        { loading, icon: 'priority_high', value: loading ? '-' : urgentCount,          label: t('announcements.catUrgent'),   trend: t('announcements.statUrgentTrend'),    colorClass: ''        },
+        { loading, icon: 'feed',          value: loading ? '-' : announcements.length, label: t('common.total'),              trend: t('announcements.statTotalTrend'),     colorClass: 'success' },
     ]
 
     return (
@@ -507,7 +531,7 @@ export function AdminAnnouncements() {
 
                         {/* Feed */}
                         {loading ? (
-                            <SkeletonCards count={3} lines={3} label={t('common.loading')} />
+                            <div className="u-stack-sm"><AnnCardSkeleton label={t('common.loading')} /></div>
                         ) : visible.length === 0 ? (
                             <EmptyState
                                 icon="campaign"
