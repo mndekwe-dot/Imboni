@@ -15,6 +15,7 @@
 
 x-prod-backend-env: &prod_backend_env
   MY_DEBUG: "False"
+  IMBONI_PRODUCTION: "True"
   # TLS is terminated at the edge, so re-enable the http->https redirect + HSTS.
   SECURE_SSL_REDIRECT: "True"
   # Your real hosts, e.g. ".imboni.com" (leading dot covers every subdomain).

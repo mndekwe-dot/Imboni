@@ -42,11 +42,8 @@ COPY . .
 
 # --- Build-time defaults so collectstatic can import settings ---
 # These are harmless placeholders only; real values are injected at runtime.
-ENV THE_SECRET_KEY=build \
-    ALLOWED_HOSTS=localhost \
-    MY_DEBUG=False
-
-RUN python manage.py collectstatic --noinput
+RUN THE_SECRET_KEY=build ALLOWED_HOSTS=localhost MY_DEBUG=False \
+    python manage.py collectstatic --noinput
 
 EXPOSE 8000
 

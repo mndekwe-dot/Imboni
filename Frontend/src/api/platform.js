@@ -1,4 +1,5 @@
 import axios from 'axios'
+import { requireApiOrigin } from './requestOrigin'
 
 // Platform (vendor) console API — the control plane for ALL schools (Phase 5).
 // This is a DIFFERENT principal from school users, so it keeps its OWN token,
@@ -38,6 +39,7 @@ export function platformLogout() {
 // Authenticated client — attaches the platform bearer token.
 const client = axios.create({ baseURL: BASE })
 client.interceptors.request.use(cfg => {
+    requireApiOrigin(cfg, BASE)
     const token = localStorage.getItem(ACCESS_KEY)
     if (token) cfg.headers.Authorization = `Bearer ${token}`
     return cfg

@@ -16,6 +16,19 @@
 
 const dsn = () => import.meta.env.VITE_SENTRY_DSN
 
+export function sanitizeEvent(event) {
+    for (const key of ['request', 'user', 'breadcrumbs', 'extra', 'message', 'logentry', 'transaction']) {
+        delete event[key]
+    }
+    if (event.type === 'transaction') event.transaction = 'Imboni web'
+    for (const exception of event.exception?.values ?? []) delete exception.value
+    for (const span of event.spans ?? []) {
+        delete span.description
+        delete span.data
+    }
+    return event
+}
+
 export async function initSentry() {
     if (!dsn()) return
     const Sentry = await import('@sentry/react')
@@ -28,17 +41,8 @@ export async function initSentry() {
         tracesSampleRate: Number(import.meta.env.VITE_SENTRY_TRACES_SAMPLE_RATE ?? 0.1),
         // Never attach cookies, IPs, or user identity to events (children's data).
         sendDefaultPii: false,
-        beforeSend(event) {
-            // Strip query strings - they can carry reset tokens / ids.
-            if (event.request?.url) {
-                event.request.url = event.request.url.split('?')[0]
-            }
-            if (event.request) {
-                delete event.request.cookies
-                delete event.request.data
-            }
-            return event
-        },
+        beforeSend: sanitizeEvent,
+        beforeSendTransaction: sanitizeEvent,
     })
 }
 

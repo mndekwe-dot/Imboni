@@ -1,4 +1,5 @@
 import axios from 'axios'
+import { requireApiOrigin } from './requestOrigin'
 import {
     cachePut, cacheGet, isQueueable, enqueue, initOfflineSync,
 } from '../offline'
@@ -20,6 +21,7 @@ const client = axios.create({
 
 // REQUEST — attach access token
 client.interceptors.request.use(config => {
+    requireApiOrigin(config, BASE)
     const token = localStorage.getItem('imboni_access')
     if (token) config.headers.Authorization = `Bearer ${token}`
     // The instance default is JSON, and axios turns a FormData body into JSON

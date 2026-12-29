@@ -10,6 +10,7 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/6.0/ref/settings/
 """
 import os
+import re
 import sys
 from pathlib import Path
 from datetime import timedelta
@@ -29,13 +30,13 @@ TESTING = 'pytest' in sys.modules or 'test' in sys.argv
 # See https://docs.djangoproject.com/en/6.0/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY =config('THE_SECRET_KEY')
+SECRET_KEY = config('THE_SECRET_KEY')
 
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = config('MY_DEBUG', cast=bool, default=False)
 
-ALLOWED_HOSTS = config('ALLOWED_HOSTS').split(',')
+ALLOWED_HOSTS = [host.strip() for host in config('ALLOWED_HOSTS').split(',') if host.strip()]
 
 
 
@@ -111,6 +112,7 @@ MIDDLEWARE = [
     # Must be first: resolves the subdomain -> tenant schema before anything
     # touches the database or auth.
     'django_tenants.middleware.main.TenantMainMiddleware',
+    'Imboni.response_privacy.PrivateResponseMiddleware',
     # Enforces the school's subscription status (blocks suspended, flags past_due).
     # Must sit right after the tenant middleware so connection.tenant is populated.
     'apps.tenants.middleware.SubscriptionStatusMiddleware',
@@ -377,7 +379,7 @@ CORS_ALLOW_ALL_ORIGINS = DEBUG
 CORS_ALLOWED_ORIGINS = [
     o.strip() for o in config(
         'CORS_ALLOWED_ORIGINS',
-        default='http://localhost:3000,http://127.0.0.1:3000,http://localhost:5174',
+        default='http://localhost:3000,http://127.0.0.1:3000,http://localhost:5174' if DEBUG else '',
     ).split(',') if o.strip()
 ]
 
@@ -386,19 +388,16 @@ CORS_ALLOWED_ORIGINS = [
 # CORS_ALLOW_ALL_ORIGINS to make them work. The regex names the shape instead —
 # one label, no dots, under the platform apex — so a new school is reachable the
 # moment it is provisioned and nothing outside the apex ever is.
-PLATFORM_APEX = config('PLATFORM_APEX', default='imboni.tech')
+PLATFORM_APEX = config('PLATFORM_APEX', default=config('PUBLIC_DOMAIN', default='imboni.tech')).strip()
 CORS_ALLOWED_ORIGIN_REGEXES = [
-    r'^https://[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.' + PLATFORM_APEX.replace('.', r'\.') + r'$',
+    r'^https://[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.' + re.escape(PLATFORM_APEX) + r'$',
 ]
 
-# CsrfViewMiddleware is active and the Django admin posts through it. Behind the
-# HTTPS proxy, Django compares the Origin header against this list; without the
-# wildcard entry every admin POST on a school subdomain fails a CSRF check that
-# has nothing to do with CSRF.
+# Django accepts same-origin admin forms. Schools do not need to trust
+# each other's origins for cookie-authenticated writes.
 CSRF_TRUSTED_ORIGINS = [
-    f'https://{PLATFORM_APEX}',
-    f'https://*.{PLATFORM_APEX}',
-] + [o for o in CORS_ALLOWED_ORIGINS if o.startswith(('http://', 'https://'))]
+    o.strip() for o in config('CSRF_TRUSTED_ORIGINS', default='').split(',') if o.strip()
+]
 
 # Debug toolbar configuration
 INTERNAL_IPS = [
@@ -464,6 +463,8 @@ if not DEBUG and not TESTING:
     SECURE_CONTENT_TYPE_NOSNIFF = True
     X_FRAME_OPTIONS = 'DENY'
     CSRF_COOKIE_SECURE = True
+    CSRF_COOKIE_NAME = '__Host-imboni-csrf'
+    SESSION_COOKIE_NAME = '__Host-imboni-session'
     SESSION_COOKIE_SECURE = True
     SESSION_COOKIE_HTTPONLY = True
 
@@ -479,6 +480,15 @@ if not DEBUG and not TESTING:
     SECURE_HSTS_INCLUDE_SUBDOMAINS = True
     SECURE_HSTS_PRELOAD = True
     SECURE_REFERRER_POLICY = 'same-origin'
+
+if config('IMBONI_PRODUCTION', cast=bool, default=False):
+    from Imboni.production import validate_production
+
+    validate_production(
+        secret=SECRET_KEY, password=DATABASES['default']['PASSWORD'],
+        hosts=ALLOWED_HOSTS, debug=DEBUG,
+        redirect=config('SECURE_SSL_REDIRECT', cast=bool, default=True),
+    )
 
 FRONTEND_URL = config('FRONTEND_URL', default='http://localhost:3000')
 #africatalking config
@@ -542,6 +552,7 @@ BACKUP_MAX_AGE_HOURS = config('BACKUP_MAX_AGE_HOURS', cast=int, default=24)
 # them. Do not flip send_default_pii to True.
 SENTRY_DSN = config('SENTRY_DSN', default='')
 if SENTRY_DSN and not TESTING:
+    from Imboni.response_privacy import sanitize_event
     import sentry_sdk
     from sentry_sdk.integrations.django import DjangoIntegration
     from sentry_sdk.integrations.celery import CeleryIntegration
@@ -556,6 +567,10 @@ if SENTRY_DSN and not TESTING:
         traces_sample_rate=config('SENTRY_TRACES_SAMPLE_RATE', cast=float, default=0.1),
         # Never attach PII (emails, IPs, request bodies) to events — see note above.
         send_default_pii=False,
+        max_request_body_size='never',
+        include_local_variables=False,
+        before_send=sanitize_event,
+        before_send_transaction=sanitize_event,
     )
 
 
