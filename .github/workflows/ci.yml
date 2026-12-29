@@ -12,7 +12,7 @@ on:
 jobs:
   backend:
     name: Backend (Django + pytest)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
 
     services:
       postgres:
@@ -54,7 +54,10 @@ jobs:
 
       - name: Install system deps for weasyprint/pycairo
         # pycairo needs libcairo2-dev headers; weasyprint needs pango/gdk-pixbuf/ffi at runtime.
-        run: sudo apt-get update && sudo apt-get install -y pkg-config build-essential libcairo2-dev libpango1.0-dev libgdk-pixbuf2.0-dev libffi-dev
+        run: |
+          sudo apt-get -o Acquire::Retries=3 update
+          sudo apt-get -o Acquire::Retries=3 install -y --no-install-recommends \
+            pkg-config build-essential libcairo2-dev libpango1.0-dev libgdk-pixbuf-2.0-dev libffi-dev
 
       - name: Install Python dependencies
         working-directory: Backend
@@ -70,7 +73,13 @@ jobs:
         run: |
           pip install pip-audit
           # CVE-2026-106454: ReDoS in twisted.mail.imap4 (transitive dep of daphne); unused in app (no IMAP); no upstream fix yet.
-          pip-audit -r requirements.txt --ignore-vuln CVE-2026-106454
+          audit_args=(--ignore-vuln CVE-2026-106454)
+          # Pillow 13.0.0 has no patch for ImageMath integer division/modulo.
+          # Reassess on any Pillow upgrade or introduction of ImageMath.
+          if grep -qx 'pillow==13\.0\.0' requirements.txt && ! git grep -q ImageMath -- '*.py'; then
+            audit_args+=(--ignore-vuln CVE-2026-137940)
+          fi
+          pip-audit -r requirements.txt "${audit_args[@]}"
 
       - name: Lint (ruff)
         working-directory: Backend
